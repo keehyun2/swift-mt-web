@@ -1,6 +1,51 @@
-import { useState } from 'react';
+﻿import { useState, type ReactNode } from 'react';
 import { Check, CheckCircle2, Copy, Download, AlertTriangle, RefreshCw } from 'lucide-react';
 import type { ValidationSummary } from '../../types/swift';
+
+const BLOCK_COLORS: Record<string, string> = {
+  '1': 'text-sky-300',
+  '2': 'text-violet-300',
+  '3': 'text-pink-300',
+  '5': 'text-slate-400',
+};
+
+/** FIN 전문을 블록/태그/값 단위로 색상 분리 */
+function highlightFin(fin: string) {
+  const nodes: ReactNode[] = [];
+  let key = 0;
+  const push = (text: string, cls: string) => {
+    if (text) nodes.push(<span key={key++} className={cls}>{text}</span>);
+  };
+
+  // 블록 1,2,3,5 및 블록 4 시작/종료 토큰 분리
+  const re = /(\{[1235]:)([^}]*(?:\{[^}]*\}[^}]*)*?)(\})|(\{4:)|(\r?\n-\})|(\r?\n)(:\d{2}[A-Z]?:)/g;
+  let last = 0;
+  let inBlock4 = false;
+  let m: RegExpExecArray | null;
+  const pushValue = (text: string) => push(text, 'text-emerald-300');
+  while ((m = re.exec(fin)) !== null) {
+    if (m.index > last) pushValue(fin.slice(last, m.index));
+    if (m[1]) {
+      const cls = BLOCK_COLORS[m[1][1]] ?? 'text-slate-300';
+      push(m[1], 'text-slate-500');
+      push(m[2], cls);
+      push(m[3], 'text-slate-500');
+      inBlock4 = false;
+    } else if (m[4]) {
+      push(m[4], 'text-slate-500');
+      inBlock4 = true;
+    } else if (m[5]) {
+      push(m[5], 'text-slate-500');
+      inBlock4 = false;
+    } else if (m[6] !== undefined) {
+      push(m[6], '');
+      push(m[7], inBlock4 ? 'font-bold text-amber-300' : 'text-emerald-300');
+    }
+    last = re.lastIndex;
+  }
+  if (last < fin.length) pushValue(fin.slice(last));
+  return nodes;
+}
 
 interface FinPreviewPanelProps {
   messageCode: string;
@@ -91,7 +136,7 @@ export function FinPreviewPanel({
         <div className="p-5">
           {fin ? (
             <pre className="max-h-[480px] overflow-auto rounded-lg border border-slate-200 bg-slate-900 p-4 font-mono text-sm leading-relaxed text-emerald-300 whitespace-pre-wrap break-all dark:border-slate-800 dark:bg-slate-950">
-              {fin}
+              {highlightFin(fin)}
             </pre>
           ) : (
             <div className="flex h-48 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
@@ -171,3 +216,4 @@ export function FinPreviewPanel({
     </div>
   );
 }
+
