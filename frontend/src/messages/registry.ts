@@ -6,6 +6,8 @@ import { createDefaultMt202Payload } from './mt202/defaults';
 import { Mt202Form } from './mt202/Mt202Form';
 import { createDefaultMt300Payload } from './mt300/defaults';
 import { Mt300Form } from './mt300/Mt300Form';
+import { createDefaultMt320Payload } from './mt320/defaults';
+import { Mt320Form } from './mt320/Mt320Form';
 import { createDefaultMt940Payload } from './mt940/defaults';
 import { Mt940Form } from './mt940/Mt940Form';
 import { createDefaultMt950Payload } from './mt950/defaults';
@@ -77,6 +79,21 @@ export const MESSAGE_UI_REGISTRY: Record<string, RegisteredMessageUI> = {
     ],
     createDefaultPayload: createDefaultMt300Payload,
     FormComponent: Mt300Form,
+  },
+  MT320: {
+    code: 'MT320',
+    label: 'MT320 — Fixed Loan/Deposit',
+    category: 'Category 3 · Treasury Markets',
+    description: '정기 예금·대출 거래 확인서 (신규 CONF, 롤오버 ROLL, 만기 MATU, 중개·세금·추가금액)',
+    defaultScenario: 'standard',
+    fallbackScenarios: [
+      { id: 'standard', name: 'Standard Confirmation (CONF)', description: '' },
+      { id: 'rollover', name: 'Rollover (ROLL)', description: '' },
+      { id: 'maturity', name: 'Maturity / Liquidation (MATU)', description: '' },
+      { id: 'broker_and_fees', name: 'Brokered & Full Sequences (E–I)', description: '' },
+    ],
+    createDefaultPayload: createDefaultMt320Payload,
+    FormComponent: Mt320Form,
   },
   MT940: {
     code: 'MT940',

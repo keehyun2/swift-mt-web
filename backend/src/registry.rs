@@ -6,7 +6,7 @@ use schemars::{JsonSchema, schema_for};
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 use swift_mt_message::{
-    MT103, MT202, MT300, MT940, MT950, ScenarioConfig, SwiftMessage, SwiftMessageBody,
+    MT103, MT202, MT300, MT320, MT940, MT950, ScenarioConfig, SwiftMessage, SwiftMessageBody,
     ValidationError, generate_sample_with_config,
 };
 
@@ -315,6 +315,37 @@ impl Default for MessageRegistry {
                     id: "split_settlement".to_string(),
                     name: "Split Settlement".to_string(),
                     description: "Includes Sequence D split settlement legs (17U=Y, 16A)".to_string(),
+                },
+            ],
+        }));
+
+        // Category 3: MT320 (Fixed Loan/Deposit Confirmation)
+        registry.register(TypedMessageHandler::<MT320>::new(MessageSpec {
+            code: "MT320".to_string(),
+            number: "320".to_string(),
+            title: "Fixed Loan/Deposit Confirmation".to_string(),
+            description: "Confirms a fixed-term loan or deposit transaction (initial confirmation, rollover, maturity, and brokered deals).".to_string(),
+            category: "Category 3 — Treasury Markets".to_string(),
+            scenarios: vec![
+                ScenarioInfo {
+                    id: "standard".to_string(),
+                    name: "Standard Confirmation (CONF)".to_string(),
+                    description: "Standard fixed loan/deposit initial confirmation (Sequence A–D)".to_string(),
+                },
+                ScenarioInfo {
+                    id: "rollover".to_string(),
+                    name: "Rollover (ROLL)".to_string(),
+                    description: "Loan/deposit rollover confirmation with settlement amount and interest period (32H, 30F, 38J)".to_string(),
+                },
+                ScenarioInfo {
+                    id: "maturity".to_string(),
+                    name: "Maturity / Liquidation (MATU)".to_string(),
+                    description: "Loan/deposit maturity/liquidation notice with final settlement amount (32H)".to_string(),
+                },
+                ScenarioInfo {
+                    id: "broker_and_fees".to_string(),
+                    name: "Brokered & Full Sequences (E–I)".to_string(),
+                    description: "Brokered confirmation with optional sequences E, F, G (Tax), H (Broker/Fees), and I (Additional Amounts)".to_string(),
                 },
             ],
         }));
