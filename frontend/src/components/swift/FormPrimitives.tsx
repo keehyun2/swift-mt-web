@@ -12,7 +12,7 @@ interface FieldWrapperProps {
 export function FieldWrapper({ tag, label, required, hint, action, children }: FieldWrapperProps) {
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <div className="flex min-h-[1.375rem] items-center justify-between gap-2">
+      <div className="flex min-h-6 items-center justify-between gap-2">
         <label className="flex min-w-0 items-center gap-1.5 text-sm font-semibold leading-snug text-slate-700 dark:text-slate-200">
           {tag && (
             <span className="inline-flex shrink-0 items-center rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-500/30">
@@ -24,7 +24,7 @@ export function FieldWrapper({ tag, label, required, hint, action, children }: F
           </span>
           {required && <span className="shrink-0 text-rose-500 dark:text-rose-400">*</span>}
         </label>
-        {action && <div className="shrink-0">{action}</div>}
+        {action && <div className="flex shrink-0 items-center">{action}</div>}
       </div>
       {children}
       {hint && <p className="text-xs leading-snug text-slate-500 dark:text-slate-400">{hint}</p>}
