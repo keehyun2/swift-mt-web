@@ -24,7 +24,7 @@ function BalanceFields({
   onChange: (next: Record<string, any>) => void;
 }) {
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
       <FieldWrapper tag={tag} label="D/C Mark" required hint="C=Credit, D=Debit">
         <select
           className={selectClass}
@@ -199,7 +199,7 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
         badge="필수"
         defaultOpen={true}
       >
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
           <FieldWrapper tag="20" label="Transaction Reference" required hint="max 16x">
             <input
               className={inputClass}
@@ -348,7 +348,7 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 2xl:grid-cols-4">
                 <FieldWrapper tag="61" label="Value Date" required hint="YYYY-MM-DD">
                   <input
                     type="date"
@@ -453,7 +453,7 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
                   />
                 </FieldWrapper>
 
-                <div className="lg:col-span-4">
+                <div className="md:col-span-2 2xl:col-span-4">
                   <FieldWrapper label="Supplementary Details" hint="선택 · max 34x">
                     <input
                       className={inputClass}

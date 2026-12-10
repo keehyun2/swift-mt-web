@@ -5,34 +5,38 @@ interface FieldWrapperProps {
   label: string;
   required?: boolean;
   hint?: string;
+  action?: React.ReactNode;
   children: React.ReactNode;
 }
 
-export function FieldWrapper({ tag, label, required, hint, children }: FieldWrapperProps) {
+export function FieldWrapper({ tag, label, required, hint, action, children }: FieldWrapperProps) {
   return (
-    <div className="space-y-1.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200">
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <div className="flex min-h-[1.375rem] items-center justify-between gap-2">
+        <label className="flex min-w-0 items-center gap-1.5 text-sm font-semibold leading-snug text-slate-700 dark:text-slate-200">
           {tag && (
-            <span className="inline-flex items-center rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-500/30">
+            <span className="inline-flex shrink-0 items-center rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-500/30">
               :{tag}:
             </span>
           )}
-          <span>{label}</span>
-          {required && <span className="text-rose-500 dark:text-rose-400">*</span>}
+          <span className="truncate" title={label}>
+            {label}
+          </span>
+          {required && <span className="shrink-0 text-rose-500 dark:text-rose-400">*</span>}
         </label>
-        {hint && <span className="text-xs text-slate-500 dark:text-slate-400">{hint}</span>}
+        {action && <div className="shrink-0">{action}</div>}
       </div>
       {children}
+      {hint && <p className="text-xs leading-snug text-slate-500 dark:text-slate-400">{hint}</p>}
     </div>
   );
 }
 
 export const inputClass =
-  'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[0.9375rem] text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 font-mono dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-500 dark:shadow-none dark:focus:ring-indigo-500/25';
+  'w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-[0.9375rem] text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 font-mono dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-500 dark:shadow-none dark:focus:ring-indigo-500/25';
 
 export const selectClass =
-  'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[0.9375rem] text-slate-900 shadow-xs transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-none dark:focus:ring-indigo-500/25';
+  'w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-[0.9375rem] text-slate-900 shadow-xs transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-none dark:focus:ring-indigo-500/25';
 
 interface SectionCardProps {
   title: string;
@@ -61,12 +65,12 @@ export function SectionCard({
         <button
           type="button"
           onClick={() => enabled && setOpen((v) => !v)}
-          className="flex flex-1 items-center gap-3 text-left"
+          className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
-          <span className="text-xs text-slate-400 dark:text-slate-500">
+          <span className="shrink-0 text-xs text-slate-400 dark:text-slate-500">
             {enabled ? (open ? '▼' : '▶') : '—'}
           </span>
-          <div>
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">{title}</h3>
               {badge && (
@@ -82,7 +86,7 @@ export function SectionCard({
         </button>
 
         {onToggle && (
-          <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
+          <label className="flex min-w-[4.75rem] shrink-0 cursor-pointer items-center justify-end gap-2 whitespace-nowrap text-sm font-medium text-slate-700 dark:text-slate-200">
             <span>{enabled ? '사용 중' : '비활성'}</span>
             <input
               type="checkbox"

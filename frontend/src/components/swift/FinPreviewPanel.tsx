@@ -42,8 +42,8 @@ export function FinPreviewPanel({
   return (
     <div className="flex flex-col gap-4 lg:sticky lg:top-24">
       {/* Action & Preview Card */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/80 dark:shadow-lg">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/90 px-5 py-3.5 dark:border-slate-800 dark:bg-slate-900">
+      <div className="@container overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/80 dark:shadow-lg">
+        <div className="flex flex-col gap-3 border-b border-slate-200 bg-slate-50/90 px-5 py-3.5 @[28rem]:flex-row @[28rem]:items-center @[28rem]:justify-between dark:border-slate-800 dark:bg-slate-900">
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
               SWIFT FIN Output
@@ -57,7 +57,7 @@ export function FinPreviewPanel({
               type="button"
               onClick={onGenerate}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500 disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-3 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500 disabled:opacity-50"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               전문 생성
@@ -66,7 +66,7 @@ export function FinPreviewPanel({
               type="button"
               onClick={handleCopy}
               disabled={!fin}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               title="클립보드 복사"
             >
               {copied ? (
@@ -80,7 +80,7 @@ export function FinPreviewPanel({
               type="button"
               onClick={handleDownload}
               disabled={!fin}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               title=".mt 파일 다운로드"
             >
               <Download className="h-4 w-4" />

@@ -66,9 +66,9 @@ export function OrderingCustomerInput({
       hint="Option A/F/K"
     >
       <div className="space-y-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <select
-            className={`${selectClass} !w-48 shrink-0`}
+            className={activeOption === 'NONE' ? selectClass : `${selectClass} sm:!w-44 shrink-0`}
             value={activeOption}
             onChange={(e) => switchOption(e.target.value as OrderingOption | 'NONE')}
           >
@@ -219,9 +219,9 @@ export function BeneficiaryCustomerInput({
       hint="59 / 59A / 59F"
     >
       <div className="space-y-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <select
-            className={`${selectClass} !w-48 shrink-0`}
+            className={activeOption === 'NONE' ? selectClass : `${selectClass} sm:!w-44 shrink-0`}
             value={activeOption}
             onChange={(e) => switchOption(e.target.value as BeneficiaryOption | 'NONE')}
           >

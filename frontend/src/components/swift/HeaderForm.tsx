@@ -45,7 +45,7 @@ export function HeaderForm({
       badge="필수"
       defaultOpen={true}
     >
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
         <FieldWrapper tag="B1" label="Sender BIC" required hint="8 or 11 chars">
           <input
             className={inputClass}

@@ -129,7 +129,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
         defaultOpen={true}
       >
         <div className="space-y-5">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
             <FieldWrapper tag="20" label="Sender's Reference" required hint="max 16x">
               <input
                 className={inputClass}
@@ -208,28 +208,25 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
               </select>
             </FieldWrapper>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200">
-                  <span className="inline-flex items-center rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-500/30">
-                    :22C:
-                  </span>
-                  <span>Common Reference</span>
-                  <span className="text-rose-500 dark:text-rose-400">*</span>
-                </label>
+            <FieldWrapper
+              tag="22C"
+              label="Common Reference"
+              required
+              action={
                 <button
                   type="button"
                   onClick={handleAuto22C}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
+                  className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
                   title="Party A/B BIC와 환율로 자동 계산"
                 >
                   <Wand2 className="h-3.5 w-3.5" />
                   자동 계산
                 </button>
-              </div>
+              }
+            >
               <div className="grid grid-cols-3 gap-1.5">
                 <input
-                  className={inputClass}
+                  className={`${inputClass} !px-2 text-center`}
                   value={fields['22C']?.party_code_1 ?? ''}
                   onChange={(e) =>
                     setField('22C', {
@@ -241,7 +238,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                   maxLength={6}
                 />
                 <input
-                  className={inputClass}
+                  className={`${inputClass} !px-2 text-center`}
                   value={fields['22C']?.reference_code ?? ''}
                   onChange={(e) =>
                     setField('22C', {
@@ -253,7 +250,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                   maxLength={4}
                 />
                 <input
-                  className={inputClass}
+                  className={`${inputClass} !px-2 text-center`}
                   value={fields['22C']?.party_code_2 ?? ''}
                   onChange={(e) =>
                     setField('22C', {
@@ -265,7 +262,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                   maxLength={6}
                 />
               </div>
-            </div>
+            </FieldWrapper>
           </div>
 
           {/* Parties */}
@@ -289,7 +286,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
           </div>
 
           {/* Indicators */}
-          <div className="grid grid-cols-2 gap-4 border-t border-slate-200 pt-4 dark:border-slate-800/80 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 border-t border-slate-200 pt-4 dark:border-slate-800/80 2xl:grid-cols-4">
             <FieldWrapper tag="17T" label="Block Trade">
               <select
                 className={selectClass}
@@ -330,7 +327,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
               </select>
             </FieldWrapper>
 
-            <FieldWrapper tag="17F" label="Non-Deliverable (NDF)">
+            <FieldWrapper tag="17F" label="Non-Deliverable" hint="(NDF)">
               <select
                 className={selectClass}
                 value={fields['17F']?.indicator ?? ''}
@@ -480,7 +477,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                 <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400/80">:32B:</span>
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-[minmax(8.25rem,1fr)_minmax(0,2fr)] gap-2.5">
                 <FieldWrapper tag="32B" label="Currency" required>
                   <input
                     className={inputClass}
@@ -498,26 +495,24 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                     maxLength={3}
                   />
                 </FieldWrapper>
-                <div className="col-span-2">
-                  <FieldWrapper tag="32B" label="Amount Bought" required>
-                    <input
-                      type="number"
-                      step="any"
-                      className={inputClass}
-                      value={b1['32B']?.amount ?? ''}
-                      onChange={(e) =>
-                        setField('b1', {
-                          ...b1,
-                          '32B': {
-                            ...(b1['32B'] ?? {}),
-                            amount: e.target.value === '' ? 0 : Number(e.target.value),
-                          },
-                        })
-                      }
-                      placeholder="1000000"
-                    />
-                  </FieldWrapper>
-                </div>
+                <FieldWrapper tag="32B" label="Amount Bought" required>
+                  <input
+                    type="number"
+                    step="any"
+                    className={inputClass}
+                    value={b1['32B']?.amount ?? ''}
+                    onChange={(e) =>
+                      setField('b1', {
+                        ...b1,
+                        '32B': {
+                          ...(b1['32B'] ?? {}),
+                          amount: e.target.value === '' ? 0 : Number(e.target.value),
+                        },
+                      })
+                    }
+                    placeholder="1000000"
+                  />
+                </FieldWrapper>
               </div>
 
               <PartyFieldInput
@@ -555,7 +550,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                 <span className="font-mono text-xs font-semibold text-sky-700 dark:text-sky-400/80">:33B:</span>
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-[minmax(8.25rem,1fr)_minmax(0,2fr)] gap-2.5">
                 <FieldWrapper tag="33B" label="Currency" required>
                   <input
                     className={inputClass}
@@ -573,26 +568,24 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                     maxLength={3}
                   />
                 </FieldWrapper>
-                <div className="col-span-2">
-                  <FieldWrapper tag="33B" label="Amount Sold" required>
-                    <input
-                      type="number"
-                      step="any"
-                      className={inputClass}
-                      value={b2['33B']?.amount ?? ''}
-                      onChange={(e) =>
-                        setField('b2', {
-                          ...b2,
-                          '33B': {
-                            ...(b2['33B'] ?? {}),
-                            amount: e.target.value === '' ? 0 : Number(e.target.value),
-                          },
-                        })
-                      }
-                      placeholder="1108500"
-                    />
-                  </FieldWrapper>
-                </div>
+                <FieldWrapper tag="33B" label="Amount Sold" required>
+                  <input
+                    type="number"
+                    step="any"
+                    className={inputClass}
+                    value={b2['33B']?.amount ?? ''}
+                    onChange={(e) =>
+                      setField('b2', {
+                        ...b2,
+                        '33B': {
+                          ...(b2['33B'] ?? {}),
+                          amount: e.target.value === '' ? 0 : Number(e.target.value),
+                        },
+                      })
+                    }
+                    placeholder="1108500"
+                  />
+                </FieldWrapper>
               </div>
 
               <PartyFieldInput

@@ -96,7 +96,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
         badge="필수"
         defaultOpen={true}
       >
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
           <FieldWrapper tag="20" label="Sender's Reference" required hint="max 16x">
             <input
               className={inputClass}
@@ -652,7 +652,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
             </FieldWrapper>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 2xl:grid-cols-3">
             <FieldWrapper tag="70" label="Remittance Information" hint="선택 · 최대 4줄 × 35자">
               <textarea
                 rows={4}

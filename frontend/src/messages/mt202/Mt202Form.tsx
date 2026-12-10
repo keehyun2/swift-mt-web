@@ -98,7 +98,7 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
         defaultOpen={true}
       >
         <div className="space-y-5">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
             <FieldWrapper tag="20" label="Transaction Reference" required hint="max 16x">
               <input
                 className={inputClass}

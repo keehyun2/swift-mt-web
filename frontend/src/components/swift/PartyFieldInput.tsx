@@ -76,9 +76,13 @@ export function PartyFieldInput({
       hint={`Option ${options.join('/')}`}
     >
       <div className="space-y-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <select
-            className={`${selectClass} !w-44 shrink-0`}
+            className={
+              activeOption === 'A' || activeOption === 'C'
+                ? `${selectClass} sm:!w-40 shrink-0`
+                : selectClass
+            }
             value={activeOption}
             onChange={(e) => switchOption(e.target.value as PartyOption | 'NONE')}
           >
@@ -127,7 +131,7 @@ export function PartyFieldInput({
               const v = e.target.value.slice(0, 34);
               updateValue({ party_identifier: v || undefined });
             }}
-            placeholder="Optional Account / Party Identifier (max 34 chars, without leading /)"
+            placeholder="Optional Account / Party ID (max 34자, '/' 제외)"
             maxLength={34}
           />
         )}

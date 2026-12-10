@@ -182,7 +182,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
         defaultOpen={true}
       >
         <div className="space-y-5">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
             <FieldWrapper tag="20" label="Sender's Reference" required hint="max 16x">
               <input
                 className={inputClass}
@@ -388,7 +388,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
         defaultOpen={true}
       >
         <div className="space-y-5">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
             <FieldWrapper tag="17R" label="Party A's Role" required>
               <select
                 className={selectClass}
@@ -474,7 +474,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
               {fields['32H'] ? (
                 <div className="flex items-center gap-2">
                   <select
-                    className={`${selectClass} !w-24 shrink-0`}
+                    className={`${selectClass} !w-20 shrink-0`}
                     value={fields['32H']?.negative ? 'N' : '+'}
                     onChange={(e) => {
                       const amt = Number(fields['32H']?.amount ?? 0);
@@ -488,7 +488,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
                     <option value="N">N (-)</option>
                   </select>
                   <input
-                    className={`${inputClass} !w-24 shrink-0`}
+                    className={`${inputClass} !w-20 shrink-0`}
                     value={fields['32H']?.currency ?? ''}
                     onChange={(e) =>
                       setField('32H', {
@@ -542,7 +542,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
             </FieldWrapper>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
             <FieldWrapper
               tag="30X"
               label="Next Interest Due Date"
@@ -581,7 +581,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
             <FieldWrapper tag="34E" label="Currency & Interest Amount" required>
               <div className="flex items-center gap-2">
                 <select
-                  className={`${selectClass} !w-24 shrink-0`}
+                  className={`${selectClass} !w-20 shrink-0`}
                   value={fields['34E']?.negative ? 'N' : '+'}
                   onChange={(e) => {
                     const amt = Number(fields['34E']?.amount ?? 0);
@@ -595,7 +595,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
                   <option value="N">N (-)</option>
                 </select>
                 <input
-                  className={`${inputClass} !w-24 shrink-0`}
+                  className={`${inputClass} !w-20 shrink-0`}
                   value={fields['34E']?.currency ?? ''}
                   onChange={(e) =>
                     setField('34E', {
@@ -627,7 +627,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
             <FieldWrapper tag="37G" label="Interest Rate (%)" required>
               <div className="flex items-center gap-2">
                 <select
-                  className={`${selectClass} !w-24 shrink-0`}
+                  className={`${selectClass} !w-20 shrink-0`}
                   value={fields['37G']?.negative ? 'N' : '+'}
                   onChange={(e) => {
                     const rate = Number(fields['37G']?.rate ?? 0);
@@ -658,7 +658,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
             </FieldWrapper>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 border-t border-slate-200 pt-4 dark:border-slate-800/80 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 border-t border-slate-200 pt-4 dark:border-slate-800/80 md:grid-cols-2 2xl:grid-cols-4">
             <FieldWrapper tag="14D" label="Day Count Fraction" required>
               <select
                 className={selectClass}
