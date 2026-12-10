@@ -129,6 +129,8 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
         subtitle={pick(
           '거래 기본 정보, 당사자(Party A/B) 및 NDF/Split 인디케이터',
           'General deal info, parties (Party A/B) and NDF/Split indicators',
+          '交易基本信息、交易双方(Party A/B)及 NDF/分拆交割指示符',
+          'Thông tin giao dịch chung, các bên (Party A/B) và chỉ báo NDF/split settlement',
         )}
         badge={t.common.required}
         defaultOpen={true}
@@ -164,7 +166,12 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
               required={isAmndOrCanc}
               hint={
                 isAmndOrCanc
-                  ? pick('AMND/CANC 필수 (Rule C1)', 'Required for AMND/CANC (Rule C1)')
+                  ? pick(
+                      'AMND/CANC 필수 (Rule C1)',
+                      'Required for AMND/CANC (Rule C1)',
+                      'AMND/CANC 时必填 (Rule C1)',
+                      'Bắt buộc với AMND/CANC (Rule C1)',
+                    )
                   : t.common.optional
               }
             >
@@ -177,7 +184,12 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                     e.target.value ? { reference: e.target.value.slice(0, 16) } : undefined,
                   )
                 }
-                placeholder={pick('원거래 참조번호', 'Original deal reference')}
+                placeholder={pick(
+                  '원거래 참조번호',
+                  'Original deal reference',
+                  '原交易参考号',
+                  'Mã tham chiếu giao dịch gốc',
+                )}
                 maxLength={16}
               />
             </FieldWrapper>
@@ -229,10 +241,12 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                   title={pick(
                     'Party A/B BIC와 환율로 자동 계산',
                     'Auto-calculate from Party A/B BIC and exchange rate',
+                    '根据 Party A/B BIC 和汇率自动计算',
+                    'Tự động tính từ BIC Party A/B và tỷ giá',
                   )}
                 >
                   <Wand2 className="h-3.5 w-3.5" />
-                  {pick('자동 계산', 'Auto-calc')}
+                  {pick('자동 계산', 'Auto-calc', '自动计算', 'Tự tính')}
                 </button>
               }
             >
@@ -320,7 +334,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                 onChange={(e) => toggleSplitIndicator(e.target.value)}
               >
                 <option value="">{t.common.unspecified}</option>
-                <option value="Y">{pick('Y (Seq D 활성)', 'Y (Enable Seq D)')}</option>
+                <option value="Y">{pick('Y (Seq D 활성)', 'Y (Enable Seq D)', 'Y（启用 Seq D）', 'Y (bật Seq D)')}</option>
                 <option value="N">N (No)</option>
               </select>
             </FieldWrapper>
@@ -348,7 +362,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                 }
               >
                 <option value="">{t.common.unspecified}</option>
-                <option value="Y">{pick('Y (NDF 필드 표시)', 'Y (Show NDF fields)')}</option>
+                <option value="Y">{pick('Y (NDF 필드 표시)', 'Y (Show NDF fields)', 'Y（显示 NDF 字段）', 'Y (hiển thị trường NDF)')}</option>
                 <option value="N">N (No)</option>
               </select>
             </FieldWrapper>
@@ -361,6 +375,8 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                 {pick(
                   'NDF (Non-Deliverable Forward) 세부 항목',
                   'NDF (Non-Deliverable Forward) Details',
+                  'NDF（无本金交割远期）明细项目',
+                  'Chi tiết NDF (Non-Deliverable Forward)',
                 )}
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -412,7 +428,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                 <FieldWrapper
                   tag="14S"
                   label="Settlement Rate Source"
-                  hint={pick('예: EMT00', 'e.g. EMT00')}
+                  hint={pick('예: EMT00', 'e.g. EMT00', '例如 EMT00', 'vd. EMT00')}
                 >
                   <input
                     className={inputClass}
@@ -430,7 +446,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                 <FieldWrapper
                   tag="21A"
                   label="Ref. to Opening Confirm"
-                  hint={pick('Fixing 시 사용', 'Used for Fixing')}
+                  hint={pick('Fixing 시 사용', 'Used for Fixing', '定价(Fixing)时使用', 'Dùng khi định giá (Fixing)')}
                 >
                   <input
                     className={inputClass}
@@ -454,6 +470,8 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
         subtitle={pick(
           '거래일, 결제일, 환율 및 매입(B1)/매도(B2) 통화·결제기관 정보',
           'Trade/value dates, exchange rate, and bought (B1) / sold (B2) amounts & agents',
+          '成交日、起息日、汇率及买入(B1)/卖出(B2)币种·清算机构信息',
+          'Ngày giao dịch/giá trị, tỷ giá và số tiền & đại lý mua (B1)/bán (B2)',
         )}
         badge={t.common.required}
         defaultOpen={true}
@@ -649,6 +667,8 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
         subtitle={pick(
           '브로커 정보, 거래 방식(24D), 수수료(71F), Sender to Receiver(72)',
           'Broker info, dealing method (24D), commission (71F) & sender to receiver info (72)',
+          '经纪商信息、交易方式(24D)、佣金(71F)、银行间信息(72)',
+          'Thông tin môi giới, phương thức giao dịch (24D), hoa hồng (71F) & thông tin gửi-nhận (72)',
         )}
         badge={t.common.optional}
         enabled={Boolean(seqC)}
@@ -687,7 +707,12 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                       else delete next24.additional_information;
                       setField('sequence_c', { ...seqC, '24D': next24 });
                     }}
-                    placeholder={pick('부가 정보 (예: VOICE)', 'Additional info (e.g. VOICE)')}
+                    placeholder={pick(
+                      '부가 정보 (예: VOICE)',
+                      'Additional info (e.g. VOICE)',
+                      '附加信息（如 VOICE）',
+                      'Thông tin bổ sung (vd. VOICE)',
+                    )}
                   />
                 </div>
               </FieldWrapper>
@@ -744,7 +769,12 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                     else delete next['26H'];
                     setField('sequence_c', next);
                   }}
-                  placeholder={pick('상대방 거래 참조번호', "Counterparty's deal reference")}
+                  placeholder={pick(
+                    '상대방 거래 참조번호',
+                    "Counterparty's deal reference",
+                    '交易对手参考号',
+                    'Mã tham chiếu giao dịch của bên đối ứng',
+                  )}
                   maxLength={16}
                 />
               </FieldWrapper>
@@ -753,7 +783,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
             <FieldWrapper
               tag="72"
               label="Sender to Receiver Information"
-              hint={pick('최대 6줄', 'Max 6 lines')}
+              hint={pick('최대 6줄', 'Max 6 lines', '最多 6 行', 'Tối đa 6 dòng')}
             >
               <textarea
                 className={`${inputClass} min-h-[84px] text-sm`}
@@ -781,6 +811,8 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
         subtitle={pick(
           `분할 결제 내역 (${isSplit ? '17U=Y 활성' : '17U=Y 필요'}, 16A 건수 자동 동기화)`,
           `Split settlement entries (${isSplit ? '17U=Y active' : 'requires 17U=Y'}, :16A: count auto-synced)`,
+          `分拆交割明细（${isSplit ? '17U=Y 已启用' : '需 17U=Y'}，16A 数量自动同步）`,
+          `Chi tiết thanh toán tách phần (${isSplit ? '17U=Y đang bật' : 'cần 17U=Y'}, số lượng :16A: tự đồng bộ)`,
         )}
         badge={t.common.optional}
         enabled={Boolean(seqD)}
@@ -791,7 +823,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-sm text-slate-600 dark:text-slate-400">
-                {pick('총 정산 건수', 'Total settlements')} (
+                {pick('총 정산 건수', 'Total settlements', '分拆交割总笔数', 'Tổng số lần thanh toán')} (
                 <code className="font-semibold text-indigo-700 dark:text-indigo-300">:16A:</code>):{' '}
                 <strong className="text-slate-900 dark:text-slate-100">
                   {t.common.countItems(seqD.settlements?.length ?? 0)}
@@ -812,7 +844,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                 className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-transparent dark:bg-slate-800 dark:text-indigo-300 dark:hover:bg-slate-700"
               >
                 <Plus className="h-4 w-4" />
-                {pick('정산 항목 추가', 'Add Settlement')}
+                {pick('정산 항목 추가', 'Add Settlement', '添加交割条目', 'Thêm mục thanh toán')}
               </button>
             </div>
 
@@ -934,6 +966,8 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
         subtitle={pick(
           '거래 후 이벤트(Novation, Exercise 등) 정보',
           'Post-trade event details (Novation, Exercise, etc.)',
+          '交易后事件（Novation、Exercise 等）信息',
+          'Chi tiết sự kiện sau giao dịch (Novation, Exercise, v.v.)',
         )}
         badge={t.common.optional}
         enabled={Boolean(seqF)}

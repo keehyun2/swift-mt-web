@@ -43,8 +43,8 @@ function BalanceFields({
           value={value.debit_credit_mark ?? 'C'}
           onChange={(e) => onChange({ ...value, debit_credit_mark: e.target.value })}
         >
-          <option value="C">{pick('C — Credit (대변/잔액+)', 'C — Credit (+)')}</option>
-          <option value="D">{pick('D — Debit (차변/잔액-)', 'D — Debit (-)')}</option>
+          <option value="C">{pick('C — Credit (대변/잔액+)', 'C — Credit (+)', 'C — 贷记（余额+）', 'C — Credit (dư +)')}</option>
+          <option value="D">{pick('D — Debit (차변/잔액-)', 'D — Debit (-)', 'D — 借记（余额-）', 'D — Debit (dư -)')}</option>
         </select>
       </FieldWrapper>
 
@@ -214,10 +214,12 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
     <div className="space-y-4">
       {/* Section 1: Statement Header */}
       <SectionCard
-        title={pick('Statement Header — 기본 정보', 'Statement Header')}
+        title={pick('Statement Header — 기본 정보', 'Statement Header', '对账单抬头 — 基本信息', 'Tiêu đề sao kê — Thông tin cơ bản')}
         subtitle={pick(
           '거래 참조번호, 계좌 식별번호 및 거래내역서 일련번호',
           'Transaction reference, account identification & statement sequence number',
+          '交易参考号、账户识别号及对账单顺序号',
+          'Mã tham chiếu giao dịch, số định danh tài khoản & số thứ tự sao kê',
         )}
         badge={t.common.required}
         defaultOpen={true}
@@ -303,10 +305,12 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
 
       {/* Section 2: Opening Balance (:60F:) */}
       <SectionCard
-        title={pick('Opening Balance — 개시 잔액 (:60F:)', 'Opening Balance (:60F:)')}
+        title={pick('Opening Balance — 개시 잔액 (:60F:)', 'Opening Balance (:60F:)', '期初余额 (:60F:)', 'Số dư đầu kỳ (:60F:)')}
         subtitle={pick(
           '거래내역서 시작 시점의 계좌 잔액 (Rule C2: 통화코드 앞 2자리 일관성 검증 기준)',
           'Account balance at start of statement (Rule C2: currency consistency reference)',
+          '对账单开始时的账户余额 (Rule C2：以币种代码前两位作为一致性校验基准)',
+          'Số dư tài khoản khi bắt đầu sao kê (Rule C2: tham chiếu nhất quán tiền tệ)',
         )}
         badge={t.common.required}
         defaultOpen={true}
@@ -316,10 +320,12 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
 
       {/* Section 3: Statement Lines (:61: / :86:) */}
       <SectionCard
-        title={pick('Statement Lines — 거래 내역 (:61: / :86:)', 'Statement Lines (:61: / :86:)')}
+        title={pick('Statement Lines — 거래 내역 (:61: / :86:)', 'Statement Lines (:61: / :86:)', '交易明细 (:61: / :86:)', 'Dòng sao kê (:61: / :86:)')}
         subtitle={pick(
           '최소 1건 ~ 최대 500건의 개별 입출금 거래 및 상세 적요',
           '1 to 500 debit/credit transaction entries with optional narrative details',
+          '最少 1 笔 ~ 最多 500 笔的独立收付交易及详细附言',
+          '1 đến 500 mục giao dịch nợ/có kèm diễn giải chi tiết',
         )}
         badge={t.common.countItems(statementLines.length)}
         defaultOpen={true}
@@ -371,8 +377,10 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
                         ? pick(
                             'MT940은 최소 1건의 거래내역(:61:)이 필요합니다',
                             'MT940 requires at least 1 statement line (:61:)',
+                            'MT940 至少需要 1 条交易明细(:61:)',
+                            'MT940 cần ít nhất 1 dòng sao kê (:61:)',
                           )
-                        : pick('거래내역 삭제', 'Remove statement line')
+                        : pick('거래내역 삭제', 'Remove statement line', '删除交易明细', 'Xóa dòng sao kê')
                     }
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -410,8 +418,8 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
                       value={f61.debit_credit_mark ?? 'C'}
                       onChange={(e) => updateLine61(idx, { debit_credit_mark: e.target.value })}
                     >
-                      <option value="C">{pick('C — Credit (입금)', 'C — Credit')}</option>
-                      <option value="D">{pick('D — Debit (출금)', 'D — Debit')}</option>
+                      <option value="C">{pick('C — Credit (입금)', 'C — Credit', 'C — Credit（入账）', 'C — Credit (ghi có)')}</option>
+                      <option value="D">{pick('D — Debit (출금)', 'D — Debit', 'D — Debit（出账）', 'D — Debit (ghi nợ)')}</option>
                       <option value="RC">RC — Reversal of Credit</option>
                       <option value="RD">RD — Reversal of Debit</option>
                     </select>
@@ -449,7 +457,7 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
                   <FieldWrapper
                     label="Transaction Type"
                     required
-                    hint={pick('1!a3!c (예: NTRF)', '1!a3!c (e.g. NTRF)')}
+                    hint={pick('1!a3!c (예: NTRF)', '1!a3!c (e.g. NTRF)', '1!a3!c（如 NTRF）', '1!a3!c (vd. NTRF)')}
                   >
                     <input
                       list="mt940-tx-types"
@@ -509,7 +517,12 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
                   <FieldWrapper
                     tag="86"
                     label="Information to Account Owner"
-                    hint={pick('선택 · 최대 6줄 × 65자', 'Optional · max 6 lines × 65 chars')}
+                    hint={pick(
+                      '선택 · 최대 6줄 × 65자',
+                      'Optional · max 6 lines × 65 chars',
+                      '选填 · 最多 6 行 × 65 字符',
+                      'Tùy chọn · tối đa 6 dòng × 65 ký tự',
+                    )}
                   >
                     <textarea
                       rows={3}
@@ -530,17 +543,19 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
             className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:border-indigo-400 hover:bg-indigo-100/70 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
           >
             <Plus className="h-4 w-4" />
-            {pick('거래 내역(:61:) 추가', 'Add Statement Line (:61:)')}
+            {pick('거래 내역(:61:) 추가', 'Add Statement Line (:61:)', '添加交易明细(:61:)', 'Thêm dòng sao kê (:61:)')}
           </button>
         </div>
       </SectionCard>
 
       {/* Section 4: Closing Balance (:62F:) */}
       <SectionCard
-        title={pick('Closing Balance — 마감 잔액 (:62F:)', 'Closing Balance (:62F:)')}
+        title={pick('Closing Balance — 마감 잔액 (:62F:)', 'Closing Balance (:62F:)', '期末余额 (:62F:)', 'Số dư cuối kỳ (:62F:)')}
         subtitle={pick(
           '거래내역서 종료 시점의 최종 계좌 잔액',
           'Final account balance at end of statement',
+          '对账单结束时的最终账户余额',
+          'Số dư tài khoản cuối cùng khi kết thúc sao kê',
         )}
         badge={t.common.required}
         defaultOpen={true}
@@ -556,6 +571,8 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
               {pick(
                 '개시잔액 + 거래내역 기준 자동 계산',
                 'Auto-calculate from Opening Balance + Lines',
+                '根据期初余额 + 交易明细自动计算',
+                'Tự động tính từ Số dư đầu kỳ + các dòng sao kê',
               )}
             </button>
           </div>
@@ -568,10 +585,14 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
         title={pick(
           'Closing Available Balance — 마감 가용잔액 (:64:)',
           'Closing Available Balance (:64:)',
+          '期末可用余额 (:64:)',
+          'Số dư khả dụng cuối kỳ (:64:)',
         )}
         subtitle={pick(
           '지급보류·미결제 항목을 반영한 즉시 사용 가능 잔액',
           'Immediately available balance reflecting holds and pending items',
+          '反映止付及未结清项目后可立即使用的余额',
+          'Số dư có thể sử dụng ngay, đã phản ánh các khoản tạm giữ và chưa tất toán',
         )}
         badge={t.common.optional}
         enabled={Boolean(availableBalance)}
@@ -592,10 +613,14 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
         title={pick(
           'Forward Available Balance — 선일자 가용잔액 (:65:)',
           'Forward Available Balance (:65:)',
+          '远期可用余额 (:65:)',
+          'Số dư khả dụng kỳ sau (:65:)',
         )}
         subtitle={pick(
           '미래 Value Date 기준 가용 예정 잔액 (반복 가능)',
           'Projected available balances for future value dates (repeatable)',
+          '按未来起息日预计的可用余额（可重复）',
+          'Số dư khả dụng dự kiến theo ngày giá trị tương lai (lặp lại được)',
         )}
         badge={t.common.optional}
         enabled={forwardBalances.length > 0}
@@ -651,7 +676,7 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
             className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100/70 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300"
           >
             <Plus className="h-4 w-4" />
-            {pick('선일자 가용잔액(:65:) 추가', 'Add Forward Available Balance (:65:)')}
+            {pick('선일자 가용잔액(:65:) 추가', 'Add Forward Available Balance (:65:)', '添加远期可用余额(:65:)', 'Thêm số dư khả dụng kỳ sau (:65:)')}
           </button>
         </div>
       </SectionCard>

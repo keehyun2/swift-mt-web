@@ -3,15 +3,25 @@ import { TRANSLATIONS, type Locale, type Translations } from './translations';
 
 const STORAGE_KEY = 'swift-mt-lang';
 
+const LOCALES: Locale[] = ['ko', 'en', 'zh', 'vi'];
+
+function isLocale(value: string | null): value is Locale {
+  return value !== null && (LOCALES as string[]).includes(value);
+}
+
 function detectInitialLocale(): Locale {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'ko' || saved === 'en') return saved;
+    if (isLocale(saved)) return saved;
   } catch {
     // ignore storage errors
   }
   if (typeof navigator !== 'undefined' && navigator.language) {
-    return navigator.language.toLowerCase().startsWith('ko') ? 'ko' : 'en';
+    const lang = navigator.language.toLowerCase();
+    if (lang.startsWith('ko')) return 'ko';
+    if (lang.startsWith('zh')) return 'zh';
+    if (lang.startsWith('vi')) return 'vi';
+    return 'en';
   }
   return 'ko';
 }
@@ -20,7 +30,7 @@ interface I18nContextValue {
   lang: Locale;
   setLang: (next: Locale) => void;
   t: Translations;
-  pick: (ko: string, en: string) => string;
+  pick: (ko: string, en: string, zh?: string, vi?: string) => string;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -43,7 +53,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY && (e.newValue === 'ko' || e.newValue === 'en')) {
+      if (e.key === STORAGE_KEY && isLocale(e.newValue)) {
         setLangState(e.newValue);
       }
     };
@@ -51,7 +61,22 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  const pick = useCallback((ko: string, en: string) => (lang === 'ko' ? ko : en), [lang]);
+  // Inline bilingual/quadrilingual text with English fallback for missing zh/vi strings.
+  const pick = useCallback(
+    (ko: string, en: string, zh?: string, vi?: string) => {
+      switch (lang) {
+        case 'ko':
+          return ko;
+        case 'zh':
+          return zh ?? en;
+        case 'vi':
+          return vi ?? en;
+        default:
+          return en;
+      }
+    },
+    [lang],
+  );
 
   const value = useMemo<I18nContextValue>(
     () => ({

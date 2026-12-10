@@ -93,10 +93,17 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
     <div className="space-y-4">
       {/* Section 1: Core Transfer Details */}
       <SectionCard
-        title={pick('기본 송금 정보 — Core Payment Details', 'Core Payment Details')}
+        title={pick(
+          '기본 송금 정보 — Core Payment Details',
+          'Core Payment Details',
+          '核心汇款信息',
+          'Thông tin chuyển tiền cốt lõi',
+        )}
         subtitle={pick(
           '송금 참조번호, 은행 처리코드, 결제 금액/통화 및 수수료 부담 방식',
           'Sender reference, bank operation code, settlement amount/currency & charge bearer',
+          '汇款参考号、银行操作代码、结算金额/币种及费用承担方式',
+          'Mã tham chiếu người chuyển, mã thao tác ngân hàng, số tiền/tiền tệ thanh toán và bên chịu phí',
         )}
         badge={t.common.required}
         defaultOpen={true}
@@ -132,12 +139,24 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
               value={fields['71A']?.code ?? 'SHA'}
               onChange={(e) => setField('71A', { code: e.target.value })}
             >
-              <option value="SHA">{pick('SHA — Shared (수수료 분담)', 'SHA — Shared')}</option>
+              <option value="SHA">
+                {pick('SHA — Shared (수수료 분담)', 'SHA — Shared', 'SHA — 共同分担（费用分摊）', 'SHA — Chia sẻ (cùng chịu phí)')}
+              </option>
               <option value="OUR">
-                {pick('OUR — Ordering Customer (송금인 부담)', 'OUR — Ordering Customer')}
+                {pick(
+                  'OUR — Ordering Customer (송금인 부담)',
+                  'OUR — Ordering Customer',
+                  'OUR — 汇款人承担（付款方负担费用）',
+                  'OUR — Người chuyển tiền chịu phí',
+                )}
               </option>
               <option value="BEN">
-                {pick('BEN — Beneficiary (수취인 부담)', 'BEN — Beneficiary')}
+                {pick(
+                  'BEN — Beneficiary (수취인 부담)',
+                  'BEN — Beneficiary',
+                  'BEN — 收款人承担（收款方负担费用）',
+                  'BEN — Người thụ hưởng chịu phí',
+                )}
               </option>
             </select>
           </FieldWrapper>
@@ -185,10 +204,14 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
         title={pick(
           '송금인 및 수취인 — Ordering & Beneficiary Customer',
           'Ordering & Beneficiary Customer',
+          '汇款人与收款人',
+          'Người chuyển tiền và người thụ hưởng',
         )}
         subtitle={pick(
           '송금 의뢰 고객(:50a:) 및 최종 수취 고객(:59a:)',
           'Ordering customer (:50a:) and final beneficiary (:59a:)',
+          '汇款客户（:50a:）及最终收款客户（:59a:）',
+          'Khách hàng chuyển tiền (:50a:) và người thụ hưởng cuối cùng (:59a:)',
         )}
         badge={t.common.required}
         defaultOpen={true}
@@ -212,10 +235,14 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
         title={pick(
           '금융기관 라우팅 — Correspondent & Intermediary Banks',
           'Correspondent & Intermediary Banks',
+          '金融机构路由（代理行与中间行）',
+          'Định tuyến định chế tài chính (ngân hàng đại lý & trung gian)',
         )}
         subtitle={pick(
           '지시기관(:51A:), 송금은행(:52a:), 예치은행(:53a:/:54a:/:55a:), 중계은행(:56a:), 수취은행(:57a:)',
           'Sending (:51A:), ordering (:52a:), correspondent (:53a:/:54a:/:55a:), intermediary (:56a:) & account with (:57a:) institutions',
+          '指示机构(:51A:)、汇款行(:52a:)、代理行(:53a:/:54a:/:55a:)、中间行(:56a:)、收款行(:57a:)',
+          'Tổ chức chỉ thị (:51A:), ngân hàng chuyển (:52a:), ngân hàng đại lý (:53a:/:54a:/:55a:), trung gian (:56a:), ngân hàng nhận (:57a:)',
         )}
         badge={t.common.optional}
         defaultOpen={hasRouting}
@@ -259,7 +286,12 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
 
           <PartyFieldInput
             baseTag="52"
-            label={pick('Ordering Institution (송금은행)', 'Ordering Institution')}
+            label={pick(
+              'Ordering Institution (송금은행)',
+              'Ordering Institution',
+              '汇款机构（指令行）',
+              'Tổ chức phát lệnh (ngân hàng chuyển tiền)',
+            )}
             options={['A', 'D']}
             container={fields}
             onChangeContainer={onChangeFields}
@@ -267,7 +299,12 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
 
           <PartyFieldInput
             baseTag="53"
-            label={pick("Sender's Correspondent (송금은행 예치점)", "Sender's Correspondent")}
+            label={pick(
+              "Sender's Correspondent (송금은행 예치점)",
+              "Sender's Correspondent",
+              '发报方代理行',
+              'Ngân hàng đại lý bên gửi',
+            )}
             options={['A', 'B', 'D']}
             container={fields}
             onChangeContainer={onChangeFields}
@@ -275,7 +312,12 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
 
           <PartyFieldInput
             baseTag="54"
-            label={pick("Receiver's Correspondent (수신은행 예치점)", "Receiver's Correspondent")}
+            label={pick(
+              "Receiver's Correspondent (수신은행 예치점)",
+              "Receiver's Correspondent",
+              '收报方代理行',
+              'Ngân hàng đại lý bên nhận',
+            )}
             options={['A', 'B', 'D']}
             container={fields}
             onChangeContainer={onChangeFields}
@@ -291,7 +333,12 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
 
           <PartyFieldInput
             baseTag="56"
-            label={pick('Intermediary Institution (중계은행)', 'Intermediary Institution')}
+            label={pick(
+              'Intermediary Institution (중계은행)',
+              'Intermediary Institution',
+              '中间机构（中间行）',
+              'Tổ chức trung gian (ngân hàng trung gian)',
+            )}
             options={['A', 'C', 'D']}
             container={fields}
             onChangeContainer={onChangeFields}
@@ -300,7 +347,12 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
           <div className="lg:col-span-2">
             <PartyFieldInput
               baseTag="57"
-              label={pick('Account With Institution (수취은행)', 'Account With Institution')}
+              label={pick(
+                'Account With Institution (수취은행)',
+                'Account With Institution',
+                '账户行（收款银行）',
+                'Ngân hàng giữ tài khoản (ngân hàng thụ hưởng)',
+              )}
               options={['A', 'B', 'C', 'D']}
               container={fields}
               onChangeContainer={onChangeFields}
@@ -314,10 +366,14 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
         title={pick(
           '환전 및 수수료 상세 — Instructed Amount, FX Rate & Charges',
           'Instructed Amount, FX Rate & Charges',
+          '外汇与费用明细',
+          'Chi tiết ngoại hối và phí',
         )}
         subtitle={pick(
           '지시금액(:33B:), 환율(:36:), 송신측/수신측 수수료(:71F:/:71G:)',
           'Instructed amount (:33B:), exchange rate (:36:), sender/receiver charges (:71F:/:71G:)',
+          '指示金额(:33B:)、汇率(:36:)、发送方/接收方费用(:71F:/:71G:)',
+          'Số tiền chỉ thị (:33B:), tỷ giá (:36:), phí bên gửi/nhận (:71F:/:71G:)',
         )}
         badge={t.common.optional}
         defaultOpen={hasFxOrCharges}
@@ -413,7 +469,12 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                {pick("Sender's Charges (:71F:, 반복 가능)", "Sender's Charges (:71F:, repeatable)")}
+                {pick(
+                  "Sender's Charges (:71F:, 반복 가능)",
+                  "Sender's Charges (:71F:, repeatable)",
+                  '发送方费用（:71F:，可重复）',
+                  'Phí bên gửi (:71F:, lặp lại được)',
+                )}
               </span>
               <button
                 type="button"
@@ -426,7 +487,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
                 className="inline-flex items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300"
               >
                 <Plus className="h-3.5 w-3.5" />
-                {pick(':71F: 추가', 'Add :71F:')}
+                {pick(':71F: 추가', 'Add :71F:', '添加 :71F:', 'Thêm :71F:')}
               </button>
             </div>
 
@@ -482,10 +543,14 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
         title={pick(
           '지시·적요·규제 정보 — Remittance, Instructions & Regulatory',
           'Remittance, Instructions & Regulatory',
+          '指示、附言与监管信息',
+          'Chỉ thị, diễn giải & báo cáo quản lý',
         )}
         subtitle={pick(
           '시간지시(:13C:), 지시코드(:23E:), 거래유형(:26T:), 송금적요(:70:), 은행간정보(:72:), 규제보고(:77B:/:77T:)',
           'Time indication (:13C:), instruction code (:23E:), transaction type (:26T:), remittance (:70:), bank-to-bank (:72:) & regulatory (:77B:/:77T:)',
+          '时间指示(:13C:)、指示代码(:23E:)、交易类型(:26T:)、汇款附言(:70:)、银行间信息(:72:)、监管报告(:77B:/:77T:)',
+          'Chỉ thị thời gian (:13C:), mã chỉ thị (:23E:), loại giao dịch (:26T:), diễn giải chuyển tiền (:70:), thông tin liên ngân hàng (:72:), báo cáo quản lý (:77B:/:77T:)',
         )}
         badge={t.common.optional}
         defaultOpen={hasInstructions}
@@ -501,7 +566,12 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                {pick('Time Indication (:13C:, 반복 가능)', 'Time Indication (:13C:, repeatable)')}
+                {pick(
+                  'Time Indication (:13C:, 반복 가능)',
+                  'Time Indication (:13C:, repeatable)',
+                  '时间指示（:13C:，可重复）',
+                  'Chỉ thị thời gian (:13C:, lặp lại được)',
+                )}
               </span>
               <button
                 type="button"
@@ -514,7 +584,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
                 className="inline-flex items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300"
               >
                 <Plus className="h-3.5 w-3.5" />
-                {pick(':13C: 추가', 'Add :13C:')}
+                {pick(':13C: 추가', 'Add :13C:', '添加 :13C:', 'Thêm :13C:')}
               </button>
             </div>
             {f13C.map((item, idx) => (
@@ -544,7 +614,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
                     );
                     setField('13C', next);
                   }}
-                  placeholder={pick('HHMM (예: 0930)', 'HHMM (e.g. 0930)')}
+                  placeholder={pick('HHMM (예: 0930)', 'HHMM (e.g. 0930)', 'HHMM（如 0930）', 'HHMM (ví dụ 0930)')}
                   maxLength={4}
                 />
                 <select
@@ -571,7 +641,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
                     );
                     setField('13C', next);
                   }}
-                  placeholder={pick('HHMM (예: 0900)', 'HHMM (e.g. 0900)')}
+                  placeholder={pick('HHMM (예: 0900)', 'HHMM (e.g. 0900)', 'HHMM（如 0900）', 'HHMM (ví dụ 0900)')}
                   maxLength={4}
                 />
                 <button
@@ -593,7 +663,12 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                {pick('Instruction Code (:23E:, 반복 가능)', 'Instruction Code (:23E:, repeatable)')}
+                {pick(
+                  'Instruction Code (:23E:, 반복 가능)',
+                  'Instruction Code (:23E:, repeatable)',
+                  '指示代码（:23E:，可重复）',
+                  'Mã chỉ thị (:23E:, lặp lại được)',
+                )}
               </span>
               <button
                 type="button"
@@ -603,7 +678,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
                 className="inline-flex items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300"
               >
                 <Plus className="h-3.5 w-3.5" />
-                {pick(':23E: 추가', 'Add :23E:')}
+                {pick(':23E: 추가', 'Add :23E:', '添加 :23E:', 'Thêm :23E:')}
               </button>
             </div>
             {f23E.map((item, idx) => (
@@ -689,7 +764,12 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
             <FieldWrapper
               tag="70"
               label="Remittance Information"
-              hint={pick('선택 · 최대 4줄 × 35자', 'Optional · max 4 lines × 35 chars')}
+              hint={pick(
+                '선택 · 최대 4줄 × 35자',
+                'Optional · max 4 lines × 35 chars',
+                '选填 · 最多 4 行 × 35 字符',
+                'Tùy chọn · tối đa 4 dòng × 35 ký tự',
+              )}
             >
               <textarea
                 rows={4}
@@ -710,7 +790,12 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
             <FieldWrapper
               tag="72"
               label="Sender to Receiver Info"
-              hint={pick('선택 · 최대 6줄 × 35자', 'Optional · max 6 lines × 35 chars')}
+              hint={pick(
+                '선택 · 최대 6줄 × 35자',
+                'Optional · max 6 lines × 35 chars',
+                '选填 · 最多 6 行 × 35 字符',
+                'Tùy chọn · tối đa 6 dòng × 35 ký tự',
+              )}
             >
               <textarea
                 rows={4}
@@ -735,7 +820,12 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
             <FieldWrapper
               tag="77B"
               label="Regulatory Reporting"
-              hint={pick('선택 · 최대 3줄 × 35자', 'Optional · max 3 lines × 35 chars')}
+              hint={pick(
+                '선택 · 최대 3줄 × 35자',
+                'Optional · max 3 lines × 35 chars',
+                '选填 · 最多 3 行 × 35 字符',
+                'Tùy chọn · tối đa 3 dòng × 35 ký tự',
+              )}
             >
               <textarea
                 rows={4}

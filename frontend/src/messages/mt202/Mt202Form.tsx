@@ -97,10 +97,14 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
         title={pick(
           'Sequence A — 금융기관 자금이체 기본 정보',
           'Sequence A — General FI Transfer Details',
+          'Sequence A — 金融机构资金划转基本信息',
+          'Sequence A — Thông tin chuyển tiền định chế tài chính',
         )}
         subtitle={pick(
           '거래 참조번호, 관련 참조번호, 결제 금액 및 수취 금융기관(:58a:)',
           'Transaction & related references, settlement amount and beneficiary institution (:58a:)',
+          '交易参考号、关联参考号、结算金额及收款金融机构(:58a:)',
+          'Mã tham chiếu giao dịch & tham chiếu liên quan, số tiền thanh toán và định chế thụ hưởng (:58a:)',
         )}
         badge={t.common.required}
         defaultOpen={true}
@@ -166,7 +170,12 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
 
           <PartyFieldInput
             baseTag="58"
-            label={pick('Beneficiary Institution (수취 금융기관)', 'Beneficiary Institution')}
+            label={pick(
+              'Beneficiary Institution (수취 금융기관)',
+              'Beneficiary Institution',
+              '收款金融机构',
+              'Định chế thụ hưởng',
+            )}
             options={['A', 'D']}
             required
             container={fields}
@@ -180,10 +189,14 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
         title={pick(
           'Sequence A — 중계·대응 금융기관 및 추가 정보',
           'Sequence A — Correspondent, Intermediary & Additional Info',
+          'Sequence A — 代理行、中间行及附加信息',
+          'Sequence A — Đại lý, trung gian & thông tin bổ sung',
         )}
         subtitle={pick(
           '지시기관(:52a:), 예치기관(:53a:/:54a:), 중계/수취은행(:56a:/:57a:), 시간지시(:13C:), 은행간정보(:72:)',
           'Ordering (:52a:), correspondent (:53a:/:54a:), intermediary/account with (:56a:/:57a:), time indication (:13C:) & info (:72:)',
+          '指示机构(:52a:)、代理行(:53a:/:54a:)、中间行/账户行(:56a:/:57a:)、时间指示(:13C:)、银行间信息(:72:)',
+          'Tổ chức phát lệnh (:52a:), đại lý (:53a:/:54a:), trung gian/ngân hàng giữ tài khoản (:56a:/:57a:), chỉ thị thời gian (:13C:) & thông tin (:72:)',
         )}
         badge={t.common.optional}
         defaultOpen={hasOptionalSeqA}
@@ -192,7 +205,12 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <PartyFieldInput
               baseTag="52"
-              label={pick('Ordering Institution (지시 금융기관)', 'Ordering Institution')}
+              label={pick(
+                'Ordering Institution (지시 금융기관)',
+                'Ordering Institution',
+                '汇款机构（指令机构）',
+                'Tổ chức phát lệnh',
+              )}
               options={['A', 'D']}
               container={fields}
               onChangeContainer={onChangeFields}
@@ -213,7 +231,12 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
             />
             <PartyFieldInput
               baseTag="56"
-              label={pick('Intermediary Institution (중계은행)', 'Intermediary Institution')}
+              label={pick(
+                'Intermediary Institution (중계은행)',
+                'Intermediary Institution',
+                '中间机构（中间行）',
+                'Tổ chức trung gian (ngân hàng trung gian)',
+              )}
               options={['A', 'C', 'D']}
               container={fields}
               onChangeContainer={onChangeFields}
@@ -221,7 +244,12 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
             <div className="lg:col-span-2">
               <PartyFieldInput
                 baseTag="57"
-                label={pick('Account With Institution (계좌보유기관)', 'Account With Institution')}
+                label={pick(
+                  'Account With Institution (계좌보유기관)',
+                  'Account With Institution',
+                  '账户行（账户持有机构）',
+                  'Ngân hàng giữ tài khoản',
+                )}
                 options={['A', 'B', 'C', 'D']}
                 container={fields}
                 onChangeContainer={onChangeFields}
@@ -233,7 +261,12 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                {pick('Time Indication (:13C:, 반복 가능)', 'Time Indication (:13C:, repeatable)')}
+                {pick(
+                  'Time Indication (:13C:, 반복 가능)',
+                  'Time Indication (:13C:, repeatable)',
+                  '时间指示（:13C:，可重复）',
+                  'Chỉ thị thời gian (:13C:, lặp lại được)',
+                )}
               </span>
               <button
                 type="button"
@@ -246,7 +279,7 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
                 className="inline-flex items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300"
               >
                 <Plus className="h-3.5 w-3.5" />
-                {pick(':13C: 추가', 'Add :13C:')}
+                {pick(':13C: 추가', 'Add :13C:', '添加 :13C:', 'Thêm :13C:')}
               </button>
             </div>
             {f13C.map((item, idx) => (
@@ -324,7 +357,12 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
           <FieldWrapper
             tag="72"
             label="Sender to Receiver Information"
-            hint={pick('선택 · 최대 6줄 × 35자', 'Optional · max 6 lines × 35 chars')}
+            hint={pick(
+              '선택 · 최대 6줄 × 35자',
+              'Optional · max 6 lines × 35 chars',
+              '选填 · 最多 6 行 × 35 字符',
+              'Tùy chọn · tối đa 6 dòng × 35 ký tự',
+            )}
           >
             <textarea
               rows={3}
@@ -354,8 +392,10 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
         subtitle={pick(
           '커버 결제(MT202 COV) 시 원고객 송금 내역(:50a:, :59a:, :33B:, :70:, :72:)',
           'Underlying customer transfer details for cover payments (:50a:, :59a:, :33B:, :70:, :72:)',
+          '头寸覆盖支付 (MT202 COV) 时的底层客户汇款明细 (:50a:、:59a:、:33B:、:70:、:72:)',
+          'Chi tiết chuyển tiền khách hàng gốc cho thanh toán cover (:50a:, :59a:, :33B:, :70:, :72:)',
         )}
-        badge={pick('MT202 COV · 선택', 'MT202 COV · Optional')}
+        badge={pick('MT202 COV · 선택', 'MT202 COV · Optional', 'MT202 COV · 选填', 'MT202 COV · Tùy chọn')}
         enabled={Boolean(seqB)}
         onToggle={toggleSeqB}
         defaultOpen={Boolean(seqB)}
@@ -436,7 +476,12 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
               <FieldWrapper
                 tag="70"
                 label="Remittance Information"
-                hint={pick('선택 · 최대 4줄 × 35자', 'Optional · max 4 lines × 35 chars')}
+                hint={pick(
+                  '선택 · 최대 4줄 × 35자',
+                  'Optional · max 4 lines × 35 chars',
+                  '选填 · 最多 4 行 × 35 字符',
+                  'Tùy chọn · tối đa 4 dòng × 35 ký tự',
+                )}
               >
                 <textarea
                   rows={3}
@@ -461,7 +506,12 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
               <FieldWrapper
                 tag="72"
                 label="Sender to Receiver Info"
-                hint={pick('선택 · 최대 6줄 × 35자', 'Optional · max 6 lines × 35 chars')}
+                hint={pick(
+                  '선택 · 최대 6줄 × 35자',
+                  'Optional · max 6 lines × 35 chars',
+                  '选填 · 最多 6 行 × 35 字符',
+                  'Tùy chọn · tối đa 6 dòng × 35 ký tự',
+                )}
               >
                 <textarea
                   rows={3}

@@ -42,6 +42,8 @@ export const MESSAGE_UI_REGISTRY: Record<string, RegisteredMessageUI> = {
     description: {
       ko: '단일 고객 해외송금 전문 (STP, FX Conversion, Cover Payment)',
       en: 'Single Customer Credit Transfer (STP, FX Conversion, Cover Payment)',
+      zh: '单笔客户汇款报文（STP、外汇兑换、头寸覆盖支付）',
+      vi: 'Điện chuyển tiền khách hàng đơn lẻ (STP, quy đổi ngoại tệ, thanh toán cover)',
     },
     defaultScenario: 'standard',
     fallbackScenarios: [
@@ -61,6 +63,8 @@ export const MESSAGE_UI_REGISTRY: Record<string, RegisteredMessageUI> = {
     description: {
       ko: '금융기관 간 자금이체 및 MT202 COV 커버 결제 (Sequence A + Sequence B)',
       en: 'General Financial Institution Transfer & MT202 COV Cover Payment (Sequence A + Sequence B)',
+      zh: '金融机构间资金划转及 MT202 COV 头寸覆盖支付（Sequence A + Sequence B）',
+      vi: 'Chuyển tiền giữa các định chế tài chính và thanh toán cover MT202 COV (Sequence A + Sequence B)',
     },
     defaultScenario: 'standard',
     fallbackScenarios: [
@@ -79,6 +83,8 @@ export const MESSAGE_UI_REGISTRY: Record<string, RegisteredMessageUI> = {
     description: {
       ko: '외환거래 확인서 (Spot, Forward, Swap, NDF, Split Settlement)',
       en: 'Foreign Exchange Confirmation (Spot, Forward, Swap, NDF, Split Settlement)',
+      zh: '外汇交易确认书（即期、远期、掉期、NDF、分拆交割）',
+      vi: 'Xác nhận giao dịch ngoại hối (Spot, Forward, Swap, NDF, thanh toán tách phần)',
     },
     defaultScenario: 'standard',
     fallbackScenarios: [
@@ -97,6 +103,8 @@ export const MESSAGE_UI_REGISTRY: Record<string, RegisteredMessageUI> = {
     description: {
       ko: '정기 예금·대출 거래 확인서 (신규 CONF, 롤오버 ROLL, 만기 MATU, 중개·세금·추가금액)',
       en: 'Fixed Loan/Deposit Confirmation (CONF, ROLL, MATU, Broker, Tax & Additional Amounts)',
+      zh: '定期存款/贷款交易确认书（新交易 CONF、展期 ROLL、到期 MATU、经纪、税费及附加金额）',
+      vi: 'Xác nhận tiền gửi/cho vay có kỳ hạn (mới CONF, gia hạn ROLL, đáo hạn MATU, môi giới, thuế và khoản bổ sung)',
     },
     defaultScenario: 'standard',
     fallbackScenarios: [
@@ -115,6 +123,8 @@ export const MESSAGE_UI_REGISTRY: Record<string, RegisteredMessageUI> = {
     description: {
       ko: '고객 계좌 거래내역서 (개시/마감 잔액, 거래내역 :61:/:86:, 가용잔액 :64:/:65:)',
       en: 'Customer Statement Message (Opening/Closing Balances, Statement Lines :61:/:86:, Available Balances :64:/:65:)',
+      zh: '客户账户对账单报文（期初/期末余额、交易明细 :61:/:86:、可用余额 :64:/:65:）',
+      vi: 'Điện sao kê tài khoản khách hàng (số dư đầu/cuối kỳ, giao dịch :61:/:86:, số dư khả dụng :64:/:65:)',
     },
     defaultScenario: 'daily_account_statement',
     fallbackScenarios: [
@@ -133,6 +143,8 @@ export const MESSAGE_UI_REGISTRY: Record<string, RegisteredMessageUI> = {
     description: {
       ko: '금융기관 계좌 거래내역서 (Nostro/Vostro, 60F/60M, 61 반복, 62F/62M, 64)',
       en: 'Financial Institution Statement Message (Nostro/Vostro, 60F/60M, repeating :61:, 62F/62M, 64)',
+      zh: '金融机构账户对账单报文（Nostro/Vostro、60F/60M、:61: 重复、62F/62M、64）',
+      vi: 'Điện sao kê tài khoản định chế tài chính (Nostro/Vostro, 60F/60M, :61: lặp lại, 62F/62M, 64)',
     },
     defaultScenario: 'simplified_statement',
     fallbackScenarios: [

@@ -19,6 +19,8 @@ type UiScale = 'compact' | 'normal' | 'large';
 const LANG_OPTIONS: { id: Locale; short: string; name: string }[] = [
   { id: 'ko', short: 'KO', name: '한국어' },
   { id: 'en', short: 'EN', name: 'English' },
+  { id: 'zh', short: '中文', name: '中文' },
+  { id: 'vi', short: 'VI', name: 'Tiếng Việt' },
 ];
 
 function readStoredTheme(): ThemeMode | null {

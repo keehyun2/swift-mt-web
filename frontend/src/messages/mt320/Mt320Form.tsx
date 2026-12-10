@@ -66,6 +66,8 @@ function SettlementAgentsBlock({
             {pick(
               'Rule C7 (E35): 56a가 지정된 경우에만 86a를 사용할 수 있습니다.',
               'Rule C7 (E35): Field 86a is only allowed when 56a is present.',
+              'Rule C7 (E35)：仅当存在 56a 时才允许使用 86a。',
+              'Rule C7 (E35): Trường 86a chỉ được dùng khi có 56a.',
             )}
           </p>
         </div>
@@ -186,6 +188,8 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
         subtitle={pick(
           '거래 기본 정보, 이벤트 유형(CONF/ROLL/MATU), 당사자(Party A/B/Fund)',
           'General deal info, event type (CONF/ROLL/MATU) and parties (Party A/B/Fund)',
+          '交易基本信息、事件类型(CONF/ROLL/MATU)及交易双方(Party A/B/Fund)',
+          'Thông tin giao dịch chung, loại sự kiện (CONF/ROLL/MATU) và các bên (Party A/B/Fund)',
         )}
         badge={t.common.required}
         defaultOpen={true}
@@ -233,7 +237,12 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
               required={is21Required}
               hint={
                 is21Required
-                  ? pick('CONF+NEWT 외 필수 (C1/D70)', 'Required unless CONF+NEWT (C1/D70)')
+                  ? pick(
+                      'CONF+NEWT 외 필수 (C1/D70)',
+                      'Required unless CONF+NEWT (C1/D70)',
+                      '除 CONF+NEWT 外必填 (C1/D70)',
+                      'Bắt buộc trừ khi CONF+NEWT (C1/D70)',
+                    )
                   : t.common.optional
               }
             >
@@ -246,7 +255,12 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
                     e.target.value ? { reference: e.target.value.slice(0, 16) } : undefined,
                   )
                 }
-                placeholder={pick('원거래 참조번호', 'Original deal reference')}
+                placeholder={pick(
+                  '원거래 참조번호',
+                  'Original deal reference',
+                  '原交易参考号',
+                  'Mã tham chiếu giao dịch gốc',
+                )}
                 maxLength={16}
               />
             </FieldWrapper>
@@ -272,7 +286,12 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
               required={is21NRequired}
               hint={
                 is21NRequired
-                  ? pick('94A=AGNT 시 필수 (C2/D72)', 'Required when 94A=AGNT (C2/D72)')
+                  ? pick(
+                      '94A=AGNT 시 필수 (C2/D72)',
+                      'Required when 94A=AGNT (C2/D72)',
+                      '94A=AGNT 时必填 (C2/D72)',
+                      'Bắt buộc khi 94A=AGNT (C2/D72)',
+                    )
                   : t.common.optionalWithHint('max 16x')
               }
             >
@@ -308,10 +327,12 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
                 title={pick(
                   'Party A/B BIC(82A/87A)와 이자율(37G)로 자동 계산',
                   'Auto-calculate from Party A/B BIC (82A/87A) and interest rate (37G)',
+                  '根据 Party A/B BIC(82A/87A)和利率(37G)自动计算',
+                  'Tự động tính từ BIC Party A/B (82A/87A) và lãi suất (37G)',
                 )}
               >
                 <Wand2 className="h-3.5 w-3.5" />
-                {pick('자동 계산 (BIC + 37G)', 'Auto-calc (BIC + 37G)')}
+                {pick('자동 계산 (BIC + 37G)', 'Auto-calc (BIC + 37G)', '自动计算 (BIC + 37G)', 'Tự tính (BIC + 37G)')}
               </button>
             </div>
             <div className="grid grid-cols-3 gap-2 md:max-w-md">
@@ -382,7 +403,12 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
             <FieldWrapper
               tag="77D"
               label="Terms and Conditions"
-              hint={pick('선택, 최대 6줄×35자', 'Optional · max 6 lines × 35 chars')}
+              hint={pick(
+                '선택, 최대 6줄×35자',
+                'Optional · max 6 lines × 35 chars',
+                '选填，最多 6 行 × 35 字符',
+                'Tùy chọn, tối đa 6 dòng × 35 ký tự',
+              )}
             >
               <textarea
                 className={`${inputClass} min-h-[84px] text-sm`}
@@ -410,6 +436,8 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
         subtitle={pick(
           'Party A 역할(차입/대여), 원금·이자율·만기일 및 정산 금액',
           "Party A's role (Borrower/Lender), principal, interest rate, maturity & settlement amount",
+          'Party A 角色（借入方/贷出方）、本金、利率、到期日及结算金额',
+          'Vai trò Party A (người vay/người cho vay), vốn gốc, lãi suất, ngày đáo hạn & số tiền thanh toán',
         )}
         badge={t.common.required}
         defaultOpen={true}
@@ -422,8 +450,8 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
                 value={fields['17R']?.indicator ?? 'B'}
                 onChange={(e) => setField('17R', { indicator: e.target.value })}
               >
-                <option value="B">{pick('B — Borrower (차입자)', 'B — Borrower')}</option>
-                <option value="L">{pick('L — Lender (대여자)', 'L — Lender')}</option>
+                <option value="B">{pick('B — Borrower (차입자)', 'B — Borrower', 'B — Borrower（借入方）', 'B — Borrower (người vay)')}</option>
+                <option value="L">{pick('L — Lender (대여자)', 'L — Lender', 'L — Lender（贷出方）', 'L — Lender (người cho vay)')}</option>
               </select>
             </FieldWrapper>
 
@@ -494,8 +522,18 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
               required={eventType === 'ROLL' || eventType === 'MATU'}
               hint={
                 eventType === 'CONF'
-                  ? pick('CONF 시 미사용 (C3/D56)', 'Not allowed for CONF (C3/D56)')
-                  : pick('ROLL/MATU 필수 (C3/D56, C4/D57)', 'Required for ROLL/MATU (C3/D56, C4/D57)')
+                  ? pick(
+                      'CONF 시 미사용 (C3/D56)',
+                      'Not allowed for CONF (C3/D56)',
+                      'CONF 时不允许 (C3/D56)',
+                      'Không dùng cho CONF (C3/D56)',
+                    )
+                  : pick(
+                      'ROLL/MATU 필수 (C3/D56, C4/D57)',
+                      'Required for ROLL/MATU (C3/D56, C4/D57)',
+                      'ROLL/MATU 时必填 (C3/D56、C4/D57)',
+                      'Bắt buộc với ROLL/MATU (C3/D56, C4/D57)',
+                    )
               }
             >
               {fields['32H'] ? (
@@ -544,7 +582,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
                   <button
                     type="button"
                     onClick={() => setField('32H', undefined)}
-                    title={pick('32H 제거', 'Remove 32H')}
+                    title={pick('32H 제거', 'Remove 32H', '删除 32H', 'Xóa 32H')}
                     className="rounded-lg border border-slate-300 p-2.5 text-slate-500 hover:bg-slate-100 hover:text-rose-600 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-rose-400"
                   >
                     <X className="h-4 w-4" />
@@ -563,7 +601,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
                   className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400 dark:hover:border-indigo-500/60 dark:hover:bg-indigo-950/30 dark:hover:text-indigo-300"
                 >
                   <Plus className="h-4 w-4" />
-                  {pick('32H 정산 금액 추가', 'Add 32H Settlement Amount')}
+                  {pick('32H 정산 금액 추가', 'Add 32H Settlement Amount', '添加 32H 结算金额', 'Thêm số tiền thanh toán 32H')}
                 </button>
               )}
             </FieldWrapper>
@@ -576,8 +614,18 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
               required={eventType === 'CONF' || eventType === 'ROLL'}
               hint={
                 eventType === 'MATU'
-                  ? pick('MATU 시 미사용 (C3/D56)', 'Not allowed for MATU (C3/D56)')
-                  : pick('CONF/ROLL 필수 (C3/D56)', 'Required for CONF/ROLL (C3/D56)')
+                  ? pick(
+                      'MATU 시 미사용 (C3/D56)',
+                      'Not allowed for MATU (C3/D56)',
+                      'MATU 时不允许 (C3/D56)',
+                      'Không dùng cho MATU (C3/D56)',
+                    )
+                  : pick(
+                      'CONF/ROLL 필수 (C3/D56)',
+                      'Required for CONF/ROLL (C3/D56)',
+                      'CONF/ROLL 时必填 (C3/D56)',
+                      'Bắt buộc với CONF/ROLL (C3/D56)',
+                    )
               }
             >
               <div className="flex items-center gap-2">
@@ -596,7 +644,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
                   <button
                     type="button"
                     onClick={() => setField('30X', undefined)}
-                    title={pick('30X 비우기', 'Clear 30X')}
+                    title={pick('30X 비우기', 'Clear 30X', '清空 30X', 'Xóa 30X')}
                     className="rounded-lg border border-slate-300 p-2.5 text-slate-500 hover:bg-slate-100 hover:text-rose-600 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-rose-400"
                   >
                     <X className="h-4 w-4" />
@@ -703,7 +751,12 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
             <FieldWrapper
               tag="30F"
               label="Last Day of 1st Interest Period"
-              hint={pick('MATU 불가, 38J와 쌍 (C5/C6)', 'Not for MATU; paired with 38J (C5/C6)')}
+              hint={pick(
+                'MATU 불가, 38J와 쌍 (C5/C6)',
+                'Not for MATU; paired with 38J (C5/C6)',
+                'MATU 不可用，与 38J 成对 (C5/C6)',
+                'Không dùng cho MATU; đi kèm 38J (C5/C6)',
+              )}
             >
               <div className="flex items-center gap-2">
                 <input
@@ -721,7 +774,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
                   <button
                     type="button"
                     onClick={() => setField('30F', undefined)}
-                    title={pick('30F 비우기', 'Clear 30F')}
+                    title={pick('30F 비우기', 'Clear 30F', '清空 30F', 'Xóa 30F')}
                     className="rounded-lg border border-slate-300 p-2.5 text-slate-500 hover:bg-slate-100 hover:text-rose-600 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-rose-400"
                   >
                     <X className="h-4 w-4" />
@@ -734,7 +787,12 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
               tag="38J"
               label="Number of Days"
               required={Boolean(fields['30F'])}
-              hint={pick('30F 존재 시 필수 (C6/D60)', 'Required when 30F is present (C6/D60)')}
+              hint={pick(
+                '30F 존재 시 필수 (C6/D60)',
+                'Required when 30F is present (C6/D60)',
+                '存在 30F 时必填 (C6/D60)',
+                'Bắt buộc khi có 30F (C6/D60)',
+              )}
             >
               <div className="flex items-center gap-2">
                 <select
@@ -779,7 +837,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
             <FieldWrapper
               tag="39M"
               label="Payment Clearing Centre"
-              hint={pick('선택, 2!a (예: HK)', 'Optional · 2!a (e.g. HK)')}
+              hint={pick('선택, 2!a (예: HK)', 'Optional · 2!a (e.g. HK)', '选填，2!a（如 HK）', 'Tùy chọn, 2!a (vd. HK)')}
             >
               <input
                 className={inputClass}
@@ -805,6 +863,8 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
         subtitle={pick(
           'Party A가 지급하는 금액의 결제 기관 정보',
           'Settlement agents for amounts payable by Party A',
+          'Party A 应付金额的清算机构信息',
+          'Đại lý thanh toán cho số tiền Party A phải trả',
         )}
         badge={t.common.required}
         defaultOpen={true}
@@ -822,6 +882,8 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
         subtitle={pick(
           'Party B가 지급하는 금액의 결제 기관 정보',
           'Settlement agents for amounts payable by Party B',
+          'Party B 应付金额的清算机构信息',
+          'Đại lý thanh toán cho số tiền Party B phải trả',
         )}
         badge={t.common.required}
         defaultOpen={true}
@@ -839,6 +901,8 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
         subtitle={pick(
           'Party A 지급 이자 결제 기관 (원금과 다를 때 사용)',
           'Settlement agents for interest payable by Party A (when different from principal)',
+          'Party A 应付利息的清算机构（与本金不同时使用）',
+          'Đại lý thanh toán tiền lãi Party A phải trả (khi khác với vốn gốc)',
         )}
         badge={t.common.optional}
         enabled={Boolean(seqE)}
@@ -860,6 +924,8 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
         subtitle={pick(
           'Party B 지급 이자 결제 기관 (원금과 다를 때 사용)',
           'Settlement agents for interest payable by Party B (when different from principal)',
+          'Party B 应付利息的清算机构（与本金不同时使用）',
+          'Đại lý thanh toán tiền lãi Party B phải trả (khi khác với vốn gốc)',
         )}
         badge={t.common.optional}
         enabled={Boolean(seqF)}
@@ -881,6 +947,8 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
         subtitle={pick(
           '원천징수 세율(37L), 순이자금액(33B), 환율(36) 및 보고통화 세액(33E)',
           'Withholding tax rate (37L), net interest (33B), exchange rate (36) & tax amount (33E)',
+          '预扣税率(37L)、净利息额(33B)、汇率(36)及申报货币税额(33E)',
+          'Thuế suất khấu trừ (37L), lãi ròng (33B), tỷ giá (36) & số thuế theo tiền tệ báo cáo (33E)',
         )}
         badge={t.common.optional}
         enabled={Boolean(seqG)}
@@ -1008,8 +1076,10 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
         subtitle={pick(
           '연락처(29A), 거래방식(24D), 브로커(88a/71F), 수수료(34C), 전달문(72)',
           'Contact (29A), dealing method (24D), broker (88a/71F), commissions (34C) & info (72)',
+          '联系方式(29A)、交易方式(24D)、经纪商(88a/71F)、费用(34C)、附言(72)',
+          'Liên hệ (29A), phương thức giao dịch (24D), môi giới (88a/71F), phí (34C) & thông tin (72)',
         )}
-        badge={isBrokScope ? pick('필수 (BROK)', 'Required (BROK)') : t.common.optional}
+        badge={isBrokScope ? pick('필수 (BROK)', 'Required (BROK)', '必填 (BROK)', 'Bắt buộc (BROK)') : t.common.optional}
         enabled={Boolean(seqH)}
         onToggle={toggleSeqH}
         defaultOpen={Boolean(seqH)}
@@ -1020,7 +1090,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
               <FieldWrapper
                 tag="29A"
                 label="Contact Information"
-                hint={pick('최대 4줄×35자', 'Max 4 lines × 35 chars')}
+                hint={pick('최대 4줄×35자', 'Max 4 lines × 35 chars', '最多 4 行 × 35 字符', 'Tối đa 4 dòng × 35 ký tự')}
               >
                 <textarea
                   className={`${inputClass} min-h-[84px] text-sm`}
@@ -1076,7 +1146,12 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
                       }
                       setField('sequence_h', { ...seqH, '24D': next24 });
                     }}
-                    placeholder={pick('부가 정보 (예: VOICE)', 'Additional info (e.g. VOICE)')}
+                    placeholder={pick(
+                      '부가 정보 (예: VOICE)',
+                      'Additional info (e.g. VOICE)',
+                      '附加信息（如 VOICE）',
+                      'Thông tin bổ sung (vd. VOICE)',
+                    )}
                     maxLength={35}
                   />
                 </div>
@@ -1115,8 +1190,13 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
                 label="Broker's Commission"
                 hint={
                   isBrokScope
-                    ? pick('94A=BROK 선택', 'Optional when 94A=BROK')
-                    : pick('94A=BROK일 때만 허용 (C8/D74)', 'Allowed only when 94A=BROK (C8/D74)')
+                    ? pick('94A=BROK 선택', 'Optional when 94A=BROK', '94A=BROK 时选填', 'Tùy chọn khi 94A=BROK')
+                    : pick(
+                        '94A=BROK일 때만 허용 (C8/D74)',
+                        'Allowed only when 94A=BROK (C8/D74)',
+                        '仅当 94A=BROK 时允许 (C8/D74)',
+                        'Chỉ cho phép khi 94A=BROK (C8/D74)',
+                      )
                 }
               >
                 <div className="grid grid-cols-3 gap-2">
@@ -1165,7 +1245,12 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
                     else delete next['26H'];
                     setField('sequence_h', next);
                   }}
-                  placeholder={pick('상대방 거래 참조번호', "Counterparty's deal reference")}
+                  placeholder={pick(
+                    '상대방 거래 참조번호',
+                    "Counterparty's deal reference",
+                    '交易对手参考号',
+                    'Mã tham chiếu giao dịch của bên đối ứng',
+                  )}
                   maxLength={16}
                 />
               </FieldWrapper>
@@ -1180,7 +1265,12 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
                     else delete next['21G'];
                     setField('sequence_h', next);
                   }}
-                  placeholder={pick('브로커 참조번호', "Broker's reference")}
+                  placeholder={pick(
+                    '브로커 참조번호',
+                    "Broker's reference",
+                    '经纪商参考号',
+                    "Mã tham chiếu của môi giới",
+                  )}
                   maxLength={16}
                 />
               </FieldWrapper>
@@ -1194,7 +1284,12 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
                     :34C:
                   </span>
                   <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                    {pick('Commission and Fees (반복 가능)', 'Commission and Fees (repeatable)')}
+                    {pick(
+                      'Commission and Fees (반복 가능)',
+                      'Commission and Fees (repeatable)',
+                      '佣金及费用（可重复）',
+                      'Hoa hồng và phí (lặp lại được)',
+                    )}
                   </span>
                 </div>
                 <button
@@ -1212,7 +1307,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
                   className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-transparent dark:bg-slate-800 dark:text-indigo-300 dark:hover:bg-slate-700"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  {pick('수수료 추가', 'Add Fee')}
+                  {pick('수수료 추가', 'Add Fee', '添加费用', 'Thêm phí')}
                 </button>
               </div>
 
@@ -1306,8 +1401,8 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
                         else next['34C'] = list;
                         setField('sequence_h', next);
                       }}
-                      title={pick('수수료 삭제', 'Remove fee')}
-                      aria-label={pick('수수료 삭제', 'Remove fee')}
+                      title={pick('수수료 삭제', 'Remove fee', '删除费用', 'Xóa phí')}
+                      aria-label={pick('수수료 삭제', 'Remove fee', '删除费用', 'Xóa phí')}
                       className="rounded-lg p-2 text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -1320,7 +1415,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
             <FieldWrapper
               tag="72"
               label="Sender to Receiver Information"
-              hint={pick('최대 6줄', 'Max 6 lines')}
+              hint={pick('최대 6줄', 'Max 6 lines', '最多 6 行', 'Tối đa 6 dòng')}
             >
               <textarea
                 className={`${inputClass} min-h-[84px] text-sm`}
@@ -1350,6 +1445,8 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
         subtitle={pick(
           '추가 지급/수취 일정(30F + 32H, 18A 건수 자동 동기화) 및 결제 기관',
           'Additional payment schedule (30F + 32H, :18A: count auto-synced) & settlement agents',
+          '附加收付计划(30F + 32H，18A 数量自动同步)及清算机构',
+          'Lịch thanh toán bổ sung (30F + 32H, số lượng 18A tự đồng bộ) & đại lý thanh toán',
         )}
         badge={t.common.optional}
         enabled={Boolean(seqI)}
@@ -1360,7 +1457,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
           <div className="space-y-5">
             <div className="flex items-center justify-between">
               <span className="text-sm text-slate-600 dark:text-slate-400">
-                {pick('추가 금액 건수', 'Additional payments')} (
+                {pick('추가 금액 건수', 'Additional payments', '附加付款笔数', 'Số khoản thanh toán bổ sung')} (
                 <code className="font-semibold text-indigo-700 dark:text-indigo-300">:18A:</code>):{' '}
                 <strong className="text-slate-900 dark:text-slate-100">
                   {t.common.countItems(seqI.payments?.length ?? 0)}
@@ -1380,7 +1477,7 @@ export function Mt320Form({ fields, onChangeFields }: Mt320FormProps) {
                 className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-transparent dark:bg-slate-800 dark:text-indigo-300 dark:hover:bg-slate-700"
               >
                 <Plus className="h-4 w-4" />
-                {pick('지급 항목 추가', 'Add Payment')}
+                {pick('지급 항목 추가', 'Add Payment', '添加付款条目', 'Thêm khoản thanh toán')}
               </button>
             </div>
 

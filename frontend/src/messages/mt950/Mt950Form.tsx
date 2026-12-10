@@ -33,8 +33,8 @@ function BalanceFields({
           value={value.debit_credit_mark ?? 'C'}
           onChange={(e) => onChange({ ...value, debit_credit_mark: e.target.value })}
         >
-          <option value="C">{pick('C — Credit (대변/잔액+)', 'C — Credit (+)')}</option>
-          <option value="D">{pick('D — Debit (차변/잔액-)', 'D — Debit (-)')}</option>
+          <option value="C">{pick('C — Credit (대변/잔액+)', 'C — Credit (+)', 'C — 贷记（余额+）', 'C — Credit (dư +)')}</option>
+          <option value="D">{pick('D — Debit (차변/잔액-)', 'D — Debit (-)', 'D — 借记（余额-）', 'D — Debit (dư -)')}</option>
         </select>
       </FieldWrapper>
 
@@ -197,10 +197,12 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
     <div className="space-y-4">
       {/* Section 1: Statement Header */}
       <SectionCard
-        title={pick('Statement Header — 기본 정보', 'Statement Header')}
+        title={pick('Statement Header — 기본 정보', 'Statement Header', '对账单抬头 — 基本信息', 'Tiêu đề sao kê — Thông tin cơ bản')}
         subtitle={pick(
           'Nostro/Vostro 금융기관 계좌 거래내역서 기본 정보',
           'Nostro/Vostro financial institution account statement header',
+          'Nostro/Vostro 金融机构账户对账单基本信息',
+          'Tiêu đề sao kê tài khoản định chế tài chính Nostro/Vostro',
         )}
         badge={t.common.required}
         defaultOpen={true}
@@ -275,10 +277,14 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
         title={pick(
           `Opening Balance — 개시 잔액 (:60${openingWrap.variant}:)`,
           `Opening Balance (:60${openingWrap.variant}:)`,
+          `期初余额 (:60${openingWrap.variant}:)`,
+          `Số dư đầu kỳ (:60${openingWrap.variant}:)`,
         )}
         subtitle={pick(
           '최초 개시잔액(60F) 또는 중간 개시잔액(60M) 선택',
           'Choose First Opening (60F) or Intermediate Opening (60M) balance',
+          '选择首个期初余额 (60F) 或中间期初余额 (60M)',
+          'Chọn số dư đầu kỳ đầu tiên (60F) hoặc số dư đầu kỳ trung gian (60M)',
         )}
         badge={t.common.required}
         defaultOpen={true}
@@ -286,7 +292,7 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-              {pick('필드 옵션:', 'Field option:')}
+              {pick('필드 옵션:', 'Field option:', '字段选项：', 'Tùy chọn trường:')}
             </span>
             {(['F', 'M'] as const).map((v) => (
               <button
@@ -314,10 +320,12 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
 
       {/* Section 3: Statement Lines (:61:) */}
       <SectionCard
-        title={pick('Statement Lines — 거래 내역 (:61:)', 'Statement Lines (:61:)')}
+        title={pick('Statement Lines — 거래 내역 (:61:)', 'Statement Lines (:61:)', '交易明细 (:61:)', 'Dòng sao kê (:61:)')}
         subtitle={pick(
           '선택 반복 (0건 이상; MT950에는 :86: 적요 필드가 없습니다)',
           'Optional repeating entries (0 or more; MT950 does not include :86: narrative)',
+          '选填可重复（0 笔以上；MT950 不包含 :86: 附言字段）',
+          'Mục lặp tùy chọn (0 trở lên; MT950 không có trường diễn giải :86:)',
         )}
         badge={t.common.countItems(lines.length)}
         defaultOpen={true}
@@ -393,8 +401,8 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
                     value={f61.debit_credit_mark ?? 'C'}
                     onChange={(e) => updateLine61(idx, { debit_credit_mark: e.target.value })}
                   >
-                    <option value="C">{pick('C — Credit (입금)', 'C — Credit')}</option>
-                    <option value="D">{pick('D — Debit (출금)', 'D — Debit')}</option>
+                    <option value="C">{pick('C — Credit (입금)', 'C — Credit', 'C — Credit（入账）', 'C — Credit (ghi có)')}</option>
+                    <option value="D">{pick('D — Debit (출금)', 'D — Debit', 'D — Debit（出账）', 'D — Debit (ghi nợ)')}</option>
                     <option value="RC">RC — Reversal of Credit</option>
                     <option value="RD">RD — Reversal of Debit</option>
                   </select>
@@ -494,7 +502,7 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
             className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:border-indigo-400 hover:bg-indigo-100/70 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
           >
             <Plus className="h-4 w-4" />
-            {pick('거래 내역(:61:) 추가', 'Add Statement Line (:61:)')}
+            {pick('거래 내역(:61:) 추가', 'Add Statement Line (:61:)', '添加交易明细(:61:)', 'Thêm dòng sao kê (:61:)')}
           </button>
         </div>
       </SectionCard>
@@ -504,10 +512,14 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
         title={pick(
           `Closing Balance — 마감 잔액 (:62${closingWrap.variant}:)`,
           `Closing Balance (:62${closingWrap.variant}:)`,
+          `期末余额 (:62${closingWrap.variant}:)`,
+          `Số dư cuối kỳ (:62${closingWrap.variant}:)`,
         )}
         subtitle={pick(
           '최종 마감잔액(62F) 또는 중간 마감잔액(62M) 선택',
           'Choose Final Closing (62F) or Intermediate Closing (62M) balance',
+          '选择最终期末余额(62F)或中间期末余额(62M)',
+          'Chọn số dư cuối kỳ cuối cùng (62F) hoặc số dư cuối kỳ trung gian (62M)',
         )}
         badge={t.common.required}
         defaultOpen={true}
@@ -516,7 +528,7 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-                {pick('필드 옵션:', 'Field option:')}
+                {pick('필드 옵션:', 'Field option:', '字段选项：', 'Tùy chọn trường:')}
               </span>
               {(['F', 'M'] as const).map((v) => (
                 <button
@@ -543,6 +555,8 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
               {pick(
                 '개시잔액 + 거래내역 기준 자동 계산',
                 'Auto-calculate from Opening Balance + Lines',
+                '根据期初余额 + 交易明细自动计算',
+                'Tự động tính từ Số dư đầu kỳ + các dòng sao kê',
               )}
             </button>
           </div>
@@ -560,8 +574,10 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
         title={pick(
           'Closing Available Balance — 마감 가용잔액 (:64:)',
           'Closing Available Balance (:64:)',
+          '期末可用余额 (:64:)',
+          'Số dư khả dụng cuối kỳ (:64:)',
         )}
-        subtitle={pick('즉시 사용 가능한 마감 잔액', 'Immediately available closing balance')}
+        subtitle={pick('즉시 사용 가능한 마감 잔액', 'Immediately available closing balance', '可立即使用的期末余额', 'Số dư cuối kỳ có thể sử dụng ngay')}
         badge={t.common.optional}
         enabled={Boolean(availableBalance)}
         onToggle={toggleAvailableBalance}
