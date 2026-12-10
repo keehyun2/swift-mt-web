@@ -1,0 +1,7 @@
+backend/target/
+backend/dist/
+frontend/node_modules/
+frontend/dist/
+frontend/.vercel/
+*.tsbuildinfo
+.DS_Store
