@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { useI18n } from '../../i18n/I18nContext';
 
 interface FieldWrapperProps {
   tag?: string;
@@ -123,6 +124,7 @@ export function SectionCard({
   defaultOpen = true,
   children,
 }: SectionCardProps) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(defaultOpen);
   const contentId = useId();
   const toggleId = useId();
@@ -180,7 +182,7 @@ export function SectionCard({
         {onToggle && (
           <div className="flex min-w-[4.75rem] shrink-0 items-center justify-end gap-2 whitespace-nowrap text-sm font-medium text-slate-700 dark:text-slate-200">
             <label htmlFor={toggleId} className="cursor-pointer">
-              {enabled ? '사용 중' : '비활성'}
+              {enabled ? t.common.enabled : t.common.disabled}
             </label>
             <input
               id={toggleId}

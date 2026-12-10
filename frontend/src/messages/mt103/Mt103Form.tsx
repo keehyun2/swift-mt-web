@@ -10,6 +10,7 @@ import {
   selectClass,
 } from '../../components/swift/FormPrimitives';
 import { PartyFieldInput } from '../../components/swift/PartyFieldInput';
+import { useI18n } from '../../i18n/I18nContext';
 
 interface Mt103FormProps {
   fields: Record<string, any>;
@@ -33,6 +34,7 @@ const INSTRUCTION_CODE_PRESETS = [
 ];
 
 export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
+  const { t, pick } = useI18n();
   const setField = (key: string, value: any) => {
     const next = { ...fields };
     if (value === undefined || value === null || value === '') {
@@ -91,9 +93,12 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
     <div className="space-y-4">
       {/* Section 1: Core Transfer Details */}
       <SectionCard
-        title="기본 송금 정보 — Core Payment Details"
-        subtitle="송금 참조번호, 은행 처리코드, 결제 금액/통화 및 수수료 부담 방식"
-        badge="필수"
+        title={pick('기본 송금 정보 — Core Payment Details', 'Core Payment Details')}
+        subtitle={pick(
+          '송금 참조번호, 은행 처리코드, 결제 금액/통화 및 수수료 부담 방식',
+          'Sender reference, bank operation code, settlement amount/currency & charge bearer',
+        )}
+        badge={t.common.required}
         defaultOpen={true}
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
@@ -127,9 +132,13 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
               value={fields['71A']?.code ?? 'SHA'}
               onChange={(e) => setField('71A', { code: e.target.value })}
             >
-              <option value="SHA">SHA — Shared (수수료 분담)</option>
-              <option value="OUR">OUR — Ordering Customer (송금인 부담)</option>
-              <option value="BEN">BEN — Beneficiary (수취인 부담)</option>
+              <option value="SHA">{pick('SHA — Shared (수수료 분담)', 'SHA — Shared')}</option>
+              <option value="OUR">
+                {pick('OUR — Ordering Customer (송금인 부담)', 'OUR — Ordering Customer')}
+              </option>
+              <option value="BEN">
+                {pick('BEN — Beneficiary (수취인 부담)', 'BEN — Beneficiary')}
+              </option>
             </select>
           </FieldWrapper>
 
@@ -173,9 +182,15 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
 
       {/* Section 2: Ordering & Beneficiary Customers */}
       <SectionCard
-        title="송금인 및 수취인 — Ordering & Beneficiary Customer"
-        subtitle="송금 의뢰 고객(:50a:) 및 최종 수취 고객(:59a:)"
-        badge="필수"
+        title={pick(
+          '송금인 및 수취인 — Ordering & Beneficiary Customer',
+          'Ordering & Beneficiary Customer',
+        )}
+        subtitle={pick(
+          '송금 의뢰 고객(:50a:) 및 최종 수취 고객(:59a:)',
+          'Ordering customer (:50a:) and final beneficiary (:59a:)',
+        )}
+        badge={t.common.required}
         defaultOpen={true}
       >
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -194,13 +209,19 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
 
       {/* Section 3: Financial Institution Routing */}
       <SectionCard
-        title="금융기관 라우팅 — Correspondent & Intermediary Banks"
-        subtitle="지시기관(:51A:), 송금은행(:52a:), 예치은행(:53a:/:54a:/:55a:), 중계은행(:56a:), 수취은행(:57a:)"
-        badge="선택"
+        title={pick(
+          '금융기관 라우팅 — Correspondent & Intermediary Banks',
+          'Correspondent & Intermediary Banks',
+        )}
+        subtitle={pick(
+          '지시기관(:51A:), 송금은행(:52a:), 예치은행(:53a:/:54a:/:55a:), 중계은행(:56a:), 수취은행(:57a:)',
+          'Sending (:51A:), ordering (:52a:), correspondent (:53a:/:54a:/:55a:), intermediary (:56a:) & account with (:57a:) institutions',
+        )}
+        badge={t.common.optional}
         defaultOpen={hasRouting}
       >
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          <FieldWrapper tag="51A" label="Sending Institution" hint="선택 · BIC">
+          <FieldWrapper tag="51A" label="Sending Institution" hint={t.common.optionalWithHint('BIC')}>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <input
                 className={inputClass}
@@ -238,7 +259,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
 
           <PartyFieldInput
             baseTag="52"
-            label="Ordering Institution (송금은행)"
+            label={pick('Ordering Institution (송금은행)', 'Ordering Institution')}
             options={['A', 'D']}
             container={fields}
             onChangeContainer={onChangeFields}
@@ -246,7 +267,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
 
           <PartyFieldInput
             baseTag="53"
-            label="Sender's Correspondent (송금은행 예치점)"
+            label={pick("Sender's Correspondent (송금은행 예치점)", "Sender's Correspondent")}
             options={['A', 'B', 'D']}
             container={fields}
             onChangeContainer={onChangeFields}
@@ -254,7 +275,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
 
           <PartyFieldInput
             baseTag="54"
-            label="Receiver's Correspondent (수신은행 예치점)"
+            label={pick("Receiver's Correspondent (수신은행 예치점)", "Receiver's Correspondent")}
             options={['A', 'B', 'D']}
             container={fields}
             onChangeContainer={onChangeFields}
@@ -270,7 +291,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
 
           <PartyFieldInput
             baseTag="56"
-            label="Intermediary Institution (중계은행)"
+            label={pick('Intermediary Institution (중계은행)', 'Intermediary Institution')}
             options={['A', 'C', 'D']}
             container={fields}
             onChangeContainer={onChangeFields}
@@ -279,7 +300,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
           <div className="lg:col-span-2">
             <PartyFieldInput
               baseTag="57"
-              label="Account With Institution (수취은행)"
+              label={pick('Account With Institution (수취은행)', 'Account With Institution')}
               options={['A', 'B', 'C', 'D']}
               container={fields}
               onChangeContainer={onChangeFields}
@@ -290,14 +311,20 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
 
       {/* Section 4: Instructed Amount, FX Rate & Charges */}
       <SectionCard
-        title="환전 및 수수료 상세 — Instructed Amount, FX Rate & Charges"
-        subtitle="지시금액(:33B:), 환율(:36:), 송신측/수신측 수수료(:71F:/:71G:)"
-        badge="선택"
+        title={pick(
+          '환전 및 수수료 상세 — Instructed Amount, FX Rate & Charges',
+          'Instructed Amount, FX Rate & Charges',
+        )}
+        subtitle={pick(
+          '지시금액(:33B:), 환율(:36:), 송신측/수신측 수수료(:71F:/:71G:)',
+          'Instructed amount (:33B:), exchange rate (:36:), sender/receiver charges (:71F:/:71G:)',
+        )}
+        badge={t.common.optional}
         defaultOpen={hasFxOrCharges}
       >
         <div className="space-y-5">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <FieldWrapper tag="33B" label="Instructed Currency" hint="선택 · 3!a">
+            <FieldWrapper tag="33B" label="Instructed Currency" hint={t.common.optionalWithHint('3!a')}>
               <input
                 className={inputClass}
                 value={f33B?.currency ?? ''}
@@ -311,7 +338,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
               />
             </FieldWrapper>
 
-            <FieldWrapper tag="33B" label="Instructed Amount" hint="선택 · 15d">
+            <FieldWrapper tag="33B" label="Instructed Amount" hint={t.common.optionalWithHint('15d')}>
               <input
                 type="number"
                 step="any"
@@ -331,7 +358,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
               />
             </FieldWrapper>
 
-            <FieldWrapper tag="36" label="Exchange Rate" hint="선택 · 12d">
+            <FieldWrapper tag="36" label="Exchange Rate" hint={t.common.optionalWithHint('12d')}>
               <input
                 type="number"
                 step="any"
@@ -348,7 +375,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <FieldWrapper tag="71G" label="Receiver's Charges Currency" hint="선택 · 3!a">
+            <FieldWrapper tag="71G" label="Receiver's Charges Currency" hint={t.common.optionalWithHint('3!a')}>
               <input
                 className={inputClass}
                 value={f71G?.currency ?? ''}
@@ -362,7 +389,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
               />
             </FieldWrapper>
 
-            <FieldWrapper tag="71G" label="Receiver's Charges Amount" hint="선택 · 15d">
+            <FieldWrapper tag="71G" label="Receiver's Charges Amount" hint={t.common.optionalWithHint('15d')}>
               <input
                 type="number"
                 step="any"
@@ -386,7 +413,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                Sender's Charges (:71F:, 반복 가능)
+                {pick("Sender's Charges (:71F:, 반복 가능)", "Sender's Charges (:71F:, repeatable)")}
               </span>
               <button
                 type="button"
@@ -399,7 +426,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
                 className="inline-flex items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300"
               >
                 <Plus className="h-3.5 w-3.5" />
-                :71F: 추가
+                {pick(':71F: 추가', 'Add :71F:')}
               </button>
             </div>
 
@@ -442,7 +469,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
                   className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-900 dark:text-rose-400"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  삭제
+                  {t.common.delete}
                 </button>
               </div>
             ))}
@@ -452,9 +479,15 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
 
       {/* Section 5: Remittance, Instructions & Regulatory */}
       <SectionCard
-        title="지시·적요·규제 정보 — Remittance, Instructions & Regulatory"
-        subtitle="시간지시(:13C:), 지시코드(:23E:), 거래유형(:26T:), 송금적요(:70:), 은행간정보(:72:), 규제보고(:77B:/:77T:)"
-        badge="선택"
+        title={pick(
+          '지시·적요·규제 정보 — Remittance, Instructions & Regulatory',
+          'Remittance, Instructions & Regulatory',
+        )}
+        subtitle={pick(
+          '시간지시(:13C:), 지시코드(:23E:), 거래유형(:26T:), 송금적요(:70:), 은행간정보(:72:), 규제보고(:77B:/:77T:)',
+          'Time indication (:13C:), instruction code (:23E:), transaction type (:26T:), remittance (:70:), bank-to-bank (:72:) & regulatory (:77B:/:77T:)',
+        )}
+        badge={t.common.optional}
         defaultOpen={hasInstructions}
       >
         <div className="space-y-5">
@@ -468,7 +501,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                Time Indication (:13C:, 반복 가능)
+                {pick('Time Indication (:13C:, 반복 가능)', 'Time Indication (:13C:, repeatable)')}
               </span>
               <button
                 type="button"
@@ -481,7 +514,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
                 className="inline-flex items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300"
               >
                 <Plus className="h-3.5 w-3.5" />
-                :13C: 추가
+                {pick(':13C: 추가', 'Add :13C:')}
               </button>
             </div>
             {f13C.map((item, idx) => (
@@ -511,7 +544,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
                     );
                     setField('13C', next);
                   }}
-                  placeholder="HHMM (예: 0930)"
+                  placeholder={pick('HHMM (예: 0930)', 'HHMM (e.g. 0930)')}
                   maxLength={4}
                 />
                 <select
@@ -538,7 +571,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
                     );
                     setField('13C', next);
                   }}
-                  placeholder="HHMM (예: 0900)"
+                  placeholder={pick('HHMM (예: 0900)', 'HHMM (e.g. 0900)')}
                   maxLength={4}
                 />
                 <button
@@ -550,7 +583,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
                   className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-900 dark:text-rose-400"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  삭제
+                  {t.common.delete}
                 </button>
               </div>
             ))}
@@ -560,7 +593,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                Instruction Code (:23E:, 반복 가능)
+                {pick('Instruction Code (:23E:, 반복 가능)', 'Instruction Code (:23E:, repeatable)')}
               </span>
               <button
                 type="button"
@@ -570,7 +603,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
                 className="inline-flex items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300"
               >
                 <Plus className="h-3.5 w-3.5" />
-                :23E: 추가
+                {pick(':23E: 추가', 'Add :23E:')}
               </button>
             </div>
             {f23E.map((item, idx) => (
@@ -619,14 +652,14 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
                   className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-900 dark:text-rose-400"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  삭제
+                  {t.common.delete}
                 </button>
               </div>
             ))}
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <FieldWrapper tag="26T" label="Transaction Type Code" hint="선택 · 3!c">
+            <FieldWrapper tag="26T" label="Transaction Type Code" hint={t.common.optionalWithHint('3!c')}>
               <input
                 className={inputClass}
                 value={fields['26T']?.type_code ?? ''}
@@ -639,7 +672,7 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
               />
             </FieldWrapper>
 
-            <FieldWrapper tag="77T" label="Envelope Contents" hint="선택 · max 9000z">
+            <FieldWrapper tag="77T" label="Envelope Contents" hint={t.common.optionalWithHint('max 9000z')}>
               <input
                 className={inputClass}
                 value={fields['77T']?.envelope_content ?? ''}
@@ -653,7 +686,11 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
           </div>
 
           <div className="grid grid-cols-1 gap-4 2xl:grid-cols-3">
-            <FieldWrapper tag="70" label="Remittance Information" hint="선택 · 최대 4줄 × 35자">
+            <FieldWrapper
+              tag="70"
+              label="Remittance Information"
+              hint={pick('선택 · 최대 4줄 × 35자', 'Optional · max 4 lines × 35 chars')}
+            >
               <textarea
                 rows={4}
                 className={inputClass}
@@ -670,7 +707,11 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
               />
             </FieldWrapper>
 
-            <FieldWrapper tag="72" label="Sender to Receiver Info" hint="선택 · 최대 6줄 × 35자">
+            <FieldWrapper
+              tag="72"
+              label="Sender to Receiver Info"
+              hint={pick('선택 · 최대 6줄 × 35자', 'Optional · max 6 lines × 35 chars')}
+            >
               <textarea
                 rows={4}
                 className={inputClass}
@@ -691,7 +732,11 @@ export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
               />
             </FieldWrapper>
 
-            <FieldWrapper tag="77B" label="Regulatory Reporting" hint="선택 · 최대 3줄 × 35자">
+            <FieldWrapper
+              tag="77B"
+              label="Regulatory Reporting"
+              hint={pick('선택 · 최대 3줄 × 35자', 'Optional · max 3 lines × 35 chars')}
+            >
               <textarea
                 rows={4}
                 className={inputClass}

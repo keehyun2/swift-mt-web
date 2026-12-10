@@ -1,3 +1,4 @@
+import { useI18n } from '../../i18n/I18nContext';
 import type { ApplicationHeader, BasicHeader } from '../../types/swift';
 import { FieldWrapper, inputClass, SectionCard, selectClass } from './FormPrimitives';
 
@@ -20,6 +21,7 @@ export function HeaderForm({
   onChangeBasic,
   onChangeApp,
 }: HeaderFormProps) {
+  const { t } = useI18n();
   const handleSenderBicChange = (val: string) => {
     const upper = val.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 11);
     onChangeBasic({
@@ -41,8 +43,8 @@ export function HeaderForm({
   return (
     <SectionCard
       title="SWIFT Headers (Block 1 & Block 2)"
-      subtitle="발신/수신 기관 BIC 및 FIN 라우팅 헤더"
-      badge="필수"
+      subtitle={t.headerForm.subtitle}
+      badge={t.common.required}
       defaultOpen={true}
     >
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">

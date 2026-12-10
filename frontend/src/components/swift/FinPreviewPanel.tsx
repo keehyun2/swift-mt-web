@@ -1,5 +1,6 @@
 ﻿import { useState, type ReactNode } from 'react';
 import { Check, CheckCircle2, Copy, Download, AlertTriangle, RefreshCw } from 'lucide-react';
+import { useI18n } from '../../i18n/I18nContext';
 import type { ValidationSummary } from '../../types/swift';
 
 const BLOCK_COLORS: Record<string, string> = {
@@ -66,6 +67,7 @@ export function FinPreviewPanel({
   formId,
   onGenerate,
 }: FinPreviewPanelProps) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -96,7 +98,7 @@ export function FinPreviewPanel({
               SWIFT FIN Output
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400">
-              생성된 {messageCode} 전문 원문
+              {t.preview.subtitle(messageCode)}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -108,7 +110,7 @@ export function FinPreviewPanel({
                 className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-3 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 dark:focus-visible:outline-indigo-400"
               >
                 <RefreshCw aria-hidden="true" className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-                전문 생성
+                {t.preview.generate}
               </button>
             ) : (
               <button
@@ -118,7 +120,7 @@ export function FinPreviewPanel({
                 className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-3 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 dark:focus-visible:outline-indigo-400"
               >
                 <RefreshCw aria-hidden="true" className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-                전문 생성
+                {t.preview.generate}
               </button>
             )}
             <button
@@ -126,28 +128,28 @@ export function FinPreviewPanel({
               onClick={handleCopy}
               disabled={!fin}
               className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:focus-visible:outline-indigo-400"
-              title="클립보드 복사"
+              title={t.preview.copyTitle}
             >
               {copied ? (
                 <Check aria-hidden="true" className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               ) : (
                 <Copy aria-hidden="true" className="h-4 w-4" />
               )}
-              {copied ? '복사됨' : '복사'}
+              {copied ? t.preview.copied : t.preview.copy}
             </button>
             <button
               type="button"
               onClick={handleDownload}
               disabled={!fin}
-              aria-label=".mt 파일 다운로드"
+              aria-label={t.preview.downloadTitle}
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:focus-visible:outline-indigo-400"
-              title=".mt 파일 다운로드"
+              title={t.preview.downloadTitle}
             >
               <Download aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
           <span role="status" aria-live="polite" className="sr-only">
-            {copied ? 'FIN 전문이 클립보드에 복사되었습니다.' : ''}
+            {copied ? t.preview.copiedAnnouncement : ''}
           </span>
         </div>
 
@@ -158,7 +160,7 @@ export function FinPreviewPanel({
             </pre>
           ) : (
             <div className="flex h-48 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
-              상단 [전문 생성] 또는 시나리오 프리셋을 선택해 전문을 생성하세요.
+              {t.preview.emptyState}
             </div>
           )}
         </div>
@@ -173,10 +175,12 @@ export function FinPreviewPanel({
           <div className="flex items-start gap-2.5">
             <AlertTriangle aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
             <div className="space-y-1">
-              <div className="font-bold text-rose-900 dark:text-rose-300">입력 형식 오류</div>
+              <div className="font-bold text-rose-900 dark:text-rose-300">
+                {t.preview.inputErrorTitle}
+              </div>
               {apiError.fieldPath && (
                 <div className="font-mono text-xs text-rose-700 dark:text-rose-300/90">
-                  경로: {apiError.fieldPath}
+                  {t.preview.errorPath(apiError.fieldPath)}
                 </div>
               )}
               <div className="break-words text-rose-800 dark:text-rose-100/90">
@@ -202,12 +206,12 @@ export function FinPreviewPanel({
             {validation.is_valid ? (
               <>
                 <CheckCircle2 aria-hidden="true" className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                <span>SWIFT Network Validation 통과</span>
+                <span>{t.preview.validationPassed}</span>
               </>
             ) : (
               <>
                 <AlertTriangle aria-hidden="true" className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-                <span>SWIFT 검증 오류 {validation.errors.length}건</span>
+                <span>{t.preview.validationErrors(validation.errors.length)}</span>
               </>
             )}
           </div>

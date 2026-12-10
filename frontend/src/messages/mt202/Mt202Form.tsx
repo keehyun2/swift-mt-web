@@ -10,6 +10,7 @@ import {
   selectClass,
 } from '../../components/swift/FormPrimitives';
 import { PartyFieldInput } from '../../components/swift/PartyFieldInput';
+import { useI18n } from '../../i18n/I18nContext';
 
 interface Mt202FormProps {
   fields: Record<string, any>;
@@ -17,6 +18,7 @@ interface Mt202FormProps {
 }
 
 export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
+  const { t, pick } = useI18n();
   const setField = (key: string, value: any) => {
     const next = { ...fields };
     if (value === undefined || value === null || value === '') {
@@ -92,9 +94,15 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
     <div className="space-y-4">
       {/* Section 1: Sequence A Core Fields */}
       <SectionCard
-        title="Sequence A — 금융기관 자금이체 기본 정보"
-        subtitle="거래 참조번호, 관련 참조번호, 결제 금액 및 수취 금융기관(:58a:)"
-        badge="필수"
+        title={pick(
+          'Sequence A — 금융기관 자금이체 기본 정보',
+          'Sequence A — General FI Transfer Details',
+        )}
+        subtitle={pick(
+          '거래 참조번호, 관련 참조번호, 결제 금액 및 수취 금융기관(:58a:)',
+          'Transaction & related references, settlement amount and beneficiary institution (:58a:)',
+        )}
+        badge={t.common.required}
         defaultOpen={true}
       >
         <div className="space-y-5">
@@ -158,7 +166,7 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
 
           <PartyFieldInput
             baseTag="58"
-            label="Beneficiary Institution (수취 금융기관)"
+            label={pick('Beneficiary Institution (수취 금융기관)', 'Beneficiary Institution')}
             options={['A', 'D']}
             required
             container={fields}
@@ -169,16 +177,22 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
 
       {/* Section 2: Sequence A Routing & Optional Info */}
       <SectionCard
-        title="Sequence A — 중계·대응 금융기관 및 추가 정보"
-        subtitle="지시기관(:52a:), 예치기관(:53a:/:54a:), 중계/수취은행(:56a:/:57a:), 시간지시(:13C:), 은행간정보(:72:)"
-        badge="선택"
+        title={pick(
+          'Sequence A — 중계·대응 금융기관 및 추가 정보',
+          'Sequence A — Correspondent, Intermediary & Additional Info',
+        )}
+        subtitle={pick(
+          '지시기관(:52a:), 예치기관(:53a:/:54a:), 중계/수취은행(:56a:/:57a:), 시간지시(:13C:), 은행간정보(:72:)',
+          'Ordering (:52a:), correspondent (:53a:/:54a:), intermediary/account with (:56a:/:57a:), time indication (:13C:) & info (:72:)',
+        )}
+        badge={t.common.optional}
         defaultOpen={hasOptionalSeqA}
       >
         <div className="space-y-5">
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <PartyFieldInput
               baseTag="52"
-              label="Ordering Institution (지시 금융기관)"
+              label={pick('Ordering Institution (지시 금융기관)', 'Ordering Institution')}
               options={['A', 'D']}
               container={fields}
               onChangeContainer={onChangeFields}
@@ -199,7 +213,7 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
             />
             <PartyFieldInput
               baseTag="56"
-              label="Intermediary Institution (중계은행)"
+              label={pick('Intermediary Institution (중계은행)', 'Intermediary Institution')}
               options={['A', 'C', 'D']}
               container={fields}
               onChangeContainer={onChangeFields}
@@ -207,7 +221,7 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
             <div className="lg:col-span-2">
               <PartyFieldInput
                 baseTag="57"
-                label="Account With Institution (계좌보유기관)"
+                label={pick('Account With Institution (계좌보유기관)', 'Account With Institution')}
                 options={['A', 'B', 'C', 'D']}
                 container={fields}
                 onChangeContainer={onChangeFields}
@@ -219,7 +233,7 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                Time Indication (:13C:, 반복 가능)
+                {pick('Time Indication (:13C:, 반복 가능)', 'Time Indication (:13C:, repeatable)')}
               </span>
               <button
                 type="button"
@@ -232,7 +246,7 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
                 className="inline-flex items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300"
               >
                 <Plus className="h-3.5 w-3.5" />
-                :13C: 추가
+                {pick(':13C: 추가', 'Add :13C:')}
               </button>
             </div>
             {f13C.map((item, idx) => (
@@ -301,13 +315,17 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
                   className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-900 dark:text-rose-400"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  삭제
+                  {t.common.delete}
                 </button>
               </div>
             ))}
           </div>
 
-          <FieldWrapper tag="72" label="Sender to Receiver Information" hint="선택 · 최대 6줄 × 35자">
+          <FieldWrapper
+            tag="72"
+            label="Sender to Receiver Information"
+            hint={pick('선택 · 최대 6줄 × 35자', 'Optional · max 6 lines × 35 chars')}
+          >
             <textarea
               rows={3}
               className={inputClass}
@@ -333,8 +351,11 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
       {/* Section 3: Sequence B — MT202 COV */}
       <SectionCard
         title="Sequence B — MT202 COV (Underlying Customer Credit Transfer)"
-        subtitle="커버 결제(MT202 COV) 시 원고객 송금 내역(:50a:, :59a:, :33B:, :70:, :72:)"
-        badge="MT202 COV · 선택"
+        subtitle={pick(
+          '커버 결제(MT202 COV) 시 원고객 송금 내역(:50a:, :59a:, :33B:, :70:, :72:)',
+          'Underlying customer transfer details for cover payments (:50a:, :59a:, :33B:, :70:, :72:)',
+        )}
+        badge={pick('MT202 COV · 선택', 'MT202 COV · Optional')}
         enabled={Boolean(seqB)}
         onToggle={toggleSeqB}
         defaultOpen={Boolean(seqB)}
@@ -376,7 +397,7 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <FieldWrapper tag="33B" label="Instructed Currency" hint="선택 · 3!a">
+              <FieldWrapper tag="33B" label="Instructed Currency" hint={t.common.optionalWithHint('3!a')}>
                 <input
                   className={inputClass}
                   value={seqB['33B']?.currency ?? ''}
@@ -390,7 +411,7 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
                 />
               </FieldWrapper>
 
-              <FieldWrapper tag="33B" label="Instructed Amount" hint="선택 · 15d">
+              <FieldWrapper tag="33B" label="Instructed Amount" hint={t.common.optionalWithHint('15d')}>
                 <input
                   type="number"
                   step="any"
@@ -412,7 +433,11 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
             </div>
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <FieldWrapper tag="70" label="Remittance Information" hint="선택 · 최대 4줄 × 35자">
+              <FieldWrapper
+                tag="70"
+                label="Remittance Information"
+                hint={pick('선택 · 최대 4줄 × 35자', 'Optional · max 4 lines × 35 chars')}
+              >
                 <textarea
                   rows={3}
                   className={inputClass}
@@ -433,7 +458,11 @@ export function Mt202Form({ fields, onChangeFields }: Mt202FormProps) {
                 />
               </FieldWrapper>
 
-              <FieldWrapper tag="72" label="Sender to Receiver Info" hint="선택 · 최대 6줄 × 35자">
+              <FieldWrapper
+                tag="72"
+                label="Sender to Receiver Info"
+                hint={pick('선택 · 최대 6줄 × 35자', 'Optional · max 6 lines × 35 chars')}
+              >
                 <textarea
                   rows={3}
                   className={inputClass}

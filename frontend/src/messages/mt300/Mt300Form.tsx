@@ -6,6 +6,7 @@ import {
   selectClass,
 } from '../../components/swift/FormPrimitives';
 import { PartyFieldInput } from '../../components/swift/PartyFieldInput';
+import { useI18n } from '../../i18n/I18nContext';
 import { computeCommonReference } from './defaults';
 
 interface Mt300FormProps {
@@ -14,6 +15,7 @@ interface Mt300FormProps {
 }
 
 export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
+  const { t, pick } = useI18n();
   const setField = (key: string, value: any) => {
     const next = { ...fields };
     if (value === undefined || value === null || value === '') {
@@ -124,8 +126,11 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
       {/* Sequence A: General Information */}
       <SectionCard
         title="Sequence A — General Information"
-        subtitle="거래 기본 정보, 당사자(Party A/B) 및 NDF/Split 인디케이터"
-        badge="필수"
+        subtitle={pick(
+          '거래 기본 정보, 당사자(Party A/B) 및 NDF/Split 인디케이터',
+          'General deal info, parties (Party A/B) and NDF/Split indicators',
+        )}
+        badge={t.common.required}
         defaultOpen={true}
       >
         <div className="space-y-5">
@@ -157,7 +162,11 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
               tag="21"
               label="Related Reference"
               required={isAmndOrCanc}
-              hint={isAmndOrCanc ? 'AMND/CANC 필수 (Rule C1)' : '선택'}
+              hint={
+                isAmndOrCanc
+                  ? pick('AMND/CANC 필수 (Rule C1)', 'Required for AMND/CANC (Rule C1)')
+                  : t.common.optional
+              }
             >
               <input
                 className={inputClass}
@@ -168,12 +177,12 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                     e.target.value ? { reference: e.target.value.slice(0, 16) } : undefined,
                   )
                 }
-                placeholder="원거래 참조번호"
+                placeholder={pick('원거래 참조번호', 'Original deal reference')}
                 maxLength={16}
               />
             </FieldWrapper>
 
-            <FieldWrapper tag="94A" label="Scope of Operation" hint="선택">
+            <FieldWrapper tag="94A" label="Scope of Operation" hint={t.common.optional}>
               <select
                 className={selectClass}
                 value={fields['94A']?.scope ?? ''}
@@ -181,14 +190,14 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                   setField('94A', e.target.value ? { scope: e.target.value } : undefined)
                 }
               >
-                <option value="">미지정</option>
+                <option value="">{t.common.unspecified}</option>
                 <option value="BILA">BILA — Bilateral</option>
                 <option value="BROK">BROK — Brokered</option>
                 <option value="AGNT">AGNT — Agent</option>
               </select>
             </FieldWrapper>
 
-            <FieldWrapper tag="77H" label="Agreement Type" hint="선택">
+            <FieldWrapper tag="77H" label="Agreement Type" hint={t.common.optional}>
               <select
                 className={selectClass}
                 value={fields['77H']?.agreement_type ?? ''}
@@ -199,7 +208,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                   )
                 }
               >
-                <option value="">미지정</option>
+                <option value="">{t.common.unspecified}</option>
                 <option value="ISDA">ISDA</option>
                 <option value="ICOM">ICOM</option>
                 <option value="FEOMA">FEOMA</option>
@@ -217,10 +226,13 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                   type="button"
                   onClick={handleAuto22C}
                   className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
-                  title="Party A/B BIC와 환율로 자동 계산"
+                  title={pick(
+                    'Party A/B BIC와 환율로 자동 계산',
+                    'Auto-calculate from Party A/B BIC and exchange rate',
+                  )}
                 >
                   <Wand2 className="h-3.5 w-3.5" />
-                  자동 계산
+                  {pick('자동 계산', 'Auto-calc')}
                 </button>
               }
             >
@@ -295,7 +307,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                   setField('17T', e.target.value ? { indicator: e.target.value } : undefined)
                 }
               >
-                <option value="">미지정</option>
+                <option value="">{t.common.unspecified}</option>
                 <option value="Y">Y (Yes)</option>
                 <option value="N">N (No)</option>
               </select>
@@ -307,8 +319,8 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                 value={fields['17U']?.indicator ?? ''}
                 onChange={(e) => toggleSplitIndicator(e.target.value)}
               >
-                <option value="">미지정</option>
-                <option value="Y">Y (Seq D 활성)</option>
+                <option value="">{t.common.unspecified}</option>
+                <option value="Y">{pick('Y (Seq D 활성)', 'Y (Enable Seq D)')}</option>
                 <option value="N">N (No)</option>
               </select>
             </FieldWrapper>
@@ -321,7 +333,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                   setField('17I', e.target.value ? { indicator: e.target.value } : undefined)
                 }
               >
-                <option value="">미지정</option>
+                <option value="">{t.common.unspecified}</option>
                 <option value="Y">Y (Yes)</option>
                 <option value="N">N (No)</option>
               </select>
@@ -335,8 +347,8 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                   setField('17F', e.target.value ? { indicator: e.target.value } : undefined)
                 }
               >
-                <option value="">미지정</option>
-                <option value="Y">Y (NDF 필드 표시)</option>
+                <option value="">{t.common.unspecified}</option>
+                <option value="Y">{pick('Y (NDF 필드 표시)', 'Y (Show NDF fields)')}</option>
                 <option value="N">N (No)</option>
               </select>
             </FieldWrapper>
@@ -346,7 +358,10 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
           {isNdf && (
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 dark:border-indigo-500/30 dark:bg-indigo-950/20">
               <div className="mb-3 text-sm font-bold text-indigo-700 dark:text-indigo-300">
-                NDF (Non-Deliverable Forward) 세부 항목
+                {pick(
+                  'NDF (Non-Deliverable Forward) 세부 항목',
+                  'NDF (Non-Deliverable Forward) Details',
+                )}
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <FieldWrapper tag="17O" label="NDF Open Indicator">
@@ -357,7 +372,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                       setField('17O', e.target.value ? { indicator: e.target.value } : undefined)
                     }
                   >
-                    <option value="">미지정</option>
+                    <option value="">{t.common.unspecified}</option>
                     <option value="Y">Y — Opening</option>
                     <option value="N">N — Fixing/Valuation</option>
                   </select>
@@ -394,7 +409,11 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                   />
                 </FieldWrapper>
 
-                <FieldWrapper tag="14S" label="Settlement Rate Source" hint="예: EMT00">
+                <FieldWrapper
+                  tag="14S"
+                  label="Settlement Rate Source"
+                  hint={pick('예: EMT00', 'e.g. EMT00')}
+                >
                   <input
                     className={inputClass}
                     value={fields['14S']?.[0]?.rate_source ?? ''}
@@ -408,7 +427,11 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                   />
                 </FieldWrapper>
 
-                <FieldWrapper tag="21A" label="Ref. to Opening Confirm" hint="Fixing 시 사용">
+                <FieldWrapper
+                  tag="21A"
+                  label="Ref. to Opening Confirm"
+                  hint={pick('Fixing 시 사용', 'Used for Fixing')}
+                >
                   <input
                     className={inputClass}
                     value={fields['21A']?.reference ?? ''}
@@ -428,8 +451,11 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
       {/* Sequence B: Transaction Details */}
       <SectionCard
         title="Sequence B — Transaction Details"
-        subtitle="거래일, 결제일, 환율 및 매입(B1)/매도(B2) 통화·결제기관 정보"
-        badge="필수"
+        subtitle={pick(
+          '거래일, 결제일, 환율 및 매입(B1)/매도(B2) 통화·결제기관 정보',
+          'Trade/value dates, exchange rate, and bought (B1) / sold (B2) amounts & agents',
+        )}
+        badge={t.common.required}
         defaultOpen={true}
       >
         <div className="space-y-5">
@@ -620,8 +646,11 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
       {/* Sequence C: Optional General Information */}
       <SectionCard
         title="Sequence C — Optional General Information"
-        subtitle="브로커 정보, 거래 방식(24D), 수수료(71F), Sender to Receiver(72)"
-        badge="선택"
+        subtitle={pick(
+          '브로커 정보, 거래 방식(24D), 수수료(71F), Sender to Receiver(72)',
+          'Broker info, dealing method (24D), commission (71F) & sender to receiver info (72)',
+        )}
+        badge={t.common.optional}
         enabled={Boolean(seqC)}
         onToggle={toggleSeqC}
         defaultOpen={Boolean(seqC)}
@@ -641,7 +670,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                       setField('sequence_c', next);
                     }}
                   >
-                    <option value="">미지정</option>
+                    <option value="">{t.common.unspecified}</option>
                     <option value="BROK">BROK — Broker</option>
                     <option value="ELEC">ELEC — Electronic</option>
                     <option value="PHON">PHON — Phone</option>
@@ -658,7 +687,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                       else delete next24.additional_information;
                       setField('sequence_c', { ...seqC, '24D': next24 });
                     }}
-                    placeholder="부가 정보 (예: VOICE)"
+                    placeholder={pick('부가 정보 (예: VOICE)', 'Additional info (e.g. VOICE)')}
                   />
                 </div>
               </FieldWrapper>
@@ -715,13 +744,17 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                     else delete next['26H'];
                     setField('sequence_c', next);
                   }}
-                  placeholder="상대방 거래 참조번호"
+                  placeholder={pick('상대방 거래 참조번호', "Counterparty's deal reference")}
                   maxLength={16}
                 />
               </FieldWrapper>
             </div>
 
-            <FieldWrapper tag="72" label="Sender to Receiver Information" hint="최대 6줄">
+            <FieldWrapper
+              tag="72"
+              label="Sender to Receiver Information"
+              hint={pick('최대 6줄', 'Max 6 lines')}
+            >
               <textarea
                 className={`${inputClass} min-h-[84px] text-sm`}
                 value={Array.isArray(seqC['72']?.information) ? seqC['72'].information.join('\n') : ''}
@@ -745,8 +778,11 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
       {/* Sequence D: Split Settlement */}
       <SectionCard
         title="Sequence D — Split Settlement Details"
-        subtitle={`분할 결제 내역 (${isSplit ? '17U=Y 활성' : '17U=Y 필요'}, 16A 건수 자동 동기화)`}
-        badge="선택"
+        subtitle={pick(
+          `분할 결제 내역 (${isSplit ? '17U=Y 활성' : '17U=Y 필요'}, 16A 건수 자동 동기화)`,
+          `Split settlement entries (${isSplit ? '17U=Y active' : 'requires 17U=Y'}, :16A: count auto-synced)`,
+        )}
+        badge={t.common.optional}
         enabled={Boolean(seqD)}
         onToggle={toggleSeqD}
         defaultOpen={Boolean(seqD)}
@@ -755,8 +791,11 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-sm text-slate-600 dark:text-slate-400">
-                총 정산 건수 (<code className="font-semibold text-indigo-700 dark:text-indigo-300">:16A:</code>):{' '}
-                <strong className="text-slate-900 dark:text-slate-100">{seqD.settlements?.length ?? 0}</strong>건
+                {pick('총 정산 건수', 'Total settlements')} (
+                <code className="font-semibold text-indigo-700 dark:text-indigo-300">:16A:</code>):{' '}
+                <strong className="text-slate-900 dark:text-slate-100">
+                  {t.common.countItems(seqD.settlements?.length ?? 0)}
+                </strong>
               </span>
               <button
                 type="button"
@@ -773,7 +812,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                 className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-transparent dark:bg-slate-800 dark:text-indigo-300 dark:hover:bg-slate-700"
               >
                 <Plus className="h-4 w-4" />
-                정산 항목 추가
+                {pick('정산 항목 추가', 'Add Settlement')}
               </button>
             </div>
 
@@ -797,7 +836,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                       className="inline-flex items-center gap-1 text-sm font-medium text-rose-600 hover:text-rose-500 dark:text-rose-400 dark:hover:text-rose-300"
                     >
                       <Trash2 className="h-4 w-4" />
-                      삭제
+                      {t.common.delete}
                     </button>
                   )}
                 </div>
@@ -892,8 +931,11 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
       {/* Sequence F: Post-Trade Events */}
       <SectionCard
         title="Sequence F — Post-Trade Events"
-        subtitle="거래 후 이벤트(Novation, Exercise 등) 정보"
-        badge="선택"
+        subtitle={pick(
+          '거래 후 이벤트(Novation, Exercise 등) 정보',
+          'Post-trade event details (Novation, Exercise, etc.)',
+        )}
+        badge={t.common.optional}
         enabled={Boolean(seqF)}
         onToggle={toggleSeqF}
         defaultOpen={false}

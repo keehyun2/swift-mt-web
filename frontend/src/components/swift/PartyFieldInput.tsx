@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useI18n } from '../../i18n/I18nContext';
 import { FieldWrapper, inputClass, selectClass } from './FormPrimitives';
 
 export type PartyOption = 'A' | 'B' | 'C' | 'D' | 'J';
@@ -28,6 +29,7 @@ export function PartyFieldInput({
   container,
   onChangeContainer,
 }: PartyFieldInputProps) {
+  const { t } = useI18n();
   const selectId = useId();
   const activeOption: PartyOption | 'NONE' =
     options.find((opt) => container[`${baseTag}${opt}`] !== undefined) ??
@@ -90,7 +92,7 @@ export function PartyFieldInput({
             value={activeOption}
             onChange={(e) => switchOption(e.target.value as PartyOption | 'NONE')}
           >
-            {!required && <option value="NONE">미사용</option>}
+            {!required && <option value="NONE">{t.common.unused}</option>}
             {options.includes('A') && <option value="A">Option A (BIC)</option>}
             {options.includes('B') && <option value="B">Option B (Location)</option>}
             {options.includes('C') && <option value="C">Option C (Party ID)</option>}
@@ -144,7 +146,7 @@ export function PartyFieldInput({
               const v = e.target.value.slice(0, 34);
               updateValue({ party_identifier: v || undefined });
             }}
-            placeholder="Optional Account / Party ID (max 34자, '/' 제외)"
+            placeholder={t.party.optionalAccountIdPlaceholder}
             maxLength={34}
           />
         )}

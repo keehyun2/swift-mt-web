@@ -5,6 +5,7 @@ import {
   SectionCard,
   selectClass,
 } from '../../components/swift/FormPrimitives';
+import { useI18n } from '../../i18n/I18nContext';
 import { calculateClosingBalance } from '../mt940/defaults';
 
 interface Mt950FormProps {
@@ -23,6 +24,7 @@ function BalanceFields({
   value: Record<string, any>;
   onChange: (next: Record<string, any>) => void;
 }) {
+  const { pick } = useI18n();
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
       <FieldWrapper tag={tag} label="D/C Mark" required hint="C=Credit, D=Debit">
@@ -31,8 +33,8 @@ function BalanceFields({
           value={value.debit_credit_mark ?? 'C'}
           onChange={(e) => onChange({ ...value, debit_credit_mark: e.target.value })}
         >
-          <option value="C">C — Credit (대변/잔액+)</option>
-          <option value="D">D — Debit (차변/잔액-)</option>
+          <option value="C">{pick('C — Credit (대변/잔액+)', 'C — Credit (+)')}</option>
+          <option value="D">{pick('D — Debit (차변/잔액-)', 'D — Debit (-)')}</option>
         </select>
       </FieldWrapper>
 
@@ -95,6 +97,7 @@ function unwrapBalanceVariant(
 }
 
 export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
+  const { t, pick } = useI18n();
   const setField = (key: string, value: any) => {
     const next = { ...fields };
     if (value === undefined || value === null || value === '') {
@@ -194,9 +197,12 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
     <div className="space-y-4">
       {/* Section 1: Statement Header */}
       <SectionCard
-        title="Statement Header — 기본 정보"
-        subtitle="Nostro/Vostro 금융기관 계좌 거래내역서 기본 정보"
-        badge="필수"
+        title={pick('Statement Header — 기본 정보', 'Statement Header')}
+        subtitle={pick(
+          'Nostro/Vostro 금융기관 계좌 거래내역서 기본 정보',
+          'Nostro/Vostro financial institution account statement header',
+        )}
+        badge={t.common.required}
         defaultOpen={true}
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
@@ -238,7 +244,7 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
             />
           </FieldWrapper>
 
-          <FieldWrapper tag="28C" label="Sequence Number" hint="선택 · /5n">
+          <FieldWrapper tag="28C" label="Sequence Number" hint={t.common.optionalWithHint('/5n')}>
             <input
               type="number"
               min={0}
@@ -266,15 +272,21 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
 
       {/* Section 2: Opening Balance (:60F: / :60M:) */}
       <SectionCard
-        title={`Opening Balance — 개시 잔액 (:60${openingWrap.variant}:)`}
-        subtitle="최초 개시잔액(60F) 또는 중간 개시잔액(60M) 선택"
-        badge="필수"
+        title={pick(
+          `Opening Balance — 개시 잔액 (:60${openingWrap.variant}:)`,
+          `Opening Balance (:60${openingWrap.variant}:)`,
+        )}
+        subtitle={pick(
+          '최초 개시잔액(60F) 또는 중간 개시잔액(60M) 선택',
+          'Choose First Opening (60F) or Intermediate Opening (60M) balance',
+        )}
+        badge={t.common.required}
         defaultOpen={true}
       >
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-              필드 옵션:
+              {pick('필드 옵션:', 'Field option:')}
             </span>
             {(['F', 'M'] as const).map((v) => (
               <button
@@ -302,9 +314,12 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
 
       {/* Section 3: Statement Lines (:61:) */}
       <SectionCard
-        title="Statement Lines — 거래 내역 (:61:)"
-        subtitle="선택 반복 (0건 이상; MT950에는 :86: 적요 필드가 없습니다)"
-        badge={`${lines.length}건`}
+        title={pick('Statement Lines — 거래 내역 (:61:)', 'Statement Lines (:61:)')}
+        subtitle={pick(
+          '선택 반복 (0건 이상; MT950에는 :86: 적요 필드가 없습니다)',
+          'Optional repeating entries (0 or more; MT950 does not include :86: narrative)',
+        )}
+        badge={t.common.countItems(lines.length)}
         defaultOpen={true}
       >
         <div className="space-y-4">
@@ -344,7 +359,7 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
                   className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-900 dark:text-rose-400"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  삭제
+                  {t.common.delete}
                 </button>
               </div>
 
@@ -358,7 +373,7 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
                   />
                 </FieldWrapper>
 
-                <FieldWrapper label="Entry Date" hint="선택 · MMDD">
+                <FieldWrapper label="Entry Date" hint={t.common.optionalWithHint('MMDD')}>
                   <input
                     className={inputClass}
                     value={f61.entry_date ?? ''}
@@ -378,14 +393,14 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
                     value={f61.debit_credit_mark ?? 'C'}
                     onChange={(e) => updateLine61(idx, { debit_credit_mark: e.target.value })}
                   >
-                    <option value="C">C — Credit (입금)</option>
-                    <option value="D">D — Debit (출금)</option>
+                    <option value="C">{pick('C — Credit (입금)', 'C — Credit')}</option>
+                    <option value="D">{pick('D — Debit (출금)', 'D — Debit')}</option>
                     <option value="RC">RC — Reversal of Credit</option>
                     <option value="RD">RD — Reversal of Debit</option>
                   </select>
                 </FieldWrapper>
 
-                <FieldWrapper label="Funds Code" hint="선택 · 1!a">
+                <FieldWrapper label="Funds Code" hint={t.common.optionalWithHint('1!a')}>
                   <input
                     className={inputClass}
                     value={f61.funds_code ?? ''}
@@ -441,7 +456,7 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
                   />
                 </FieldWrapper>
 
-                <FieldWrapper label="Bank Reference" hint="선택 · //16x">
+                <FieldWrapper label="Bank Reference" hint={t.common.optionalWithHint('//16x')}>
                   <input
                     className={inputClass}
                     value={f61.bank_reference ?? ''}
@@ -454,7 +469,10 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
                 </FieldWrapper>
 
                 <div className="md:col-span-2 2xl:col-span-4">
-                  <FieldWrapper label="Supplementary Details" hint="선택 · max 34x">
+                  <FieldWrapper
+                    label="Supplementary Details"
+                    hint={t.common.optionalWithHint('max 34x')}
+                  >
                     <input
                       className={inputClass}
                       value={f61.supplementary_details ?? ''}
@@ -476,23 +494,29 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
             className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:border-indigo-400 hover:bg-indigo-100/70 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
           >
             <Plus className="h-4 w-4" />
-            거래 내역(:61:) 추가
+            {pick('거래 내역(:61:) 추가', 'Add Statement Line (:61:)')}
           </button>
         </div>
       </SectionCard>
 
       {/* Section 4: Closing Balance (:62F: / :62M:) */}
       <SectionCard
-        title={`Closing Balance — 마감 잔액 (:62${closingWrap.variant}:)`}
-        subtitle="최종 마감잔액(62F) 또는 중간 마감잔액(62M) 선택"
-        badge="필수"
+        title={pick(
+          `Closing Balance — 마감 잔액 (:62${closingWrap.variant}:)`,
+          `Closing Balance (:62${closingWrap.variant}:)`,
+        )}
+        subtitle={pick(
+          '최종 마감잔액(62F) 또는 중간 마감잔액(62M) 선택',
+          'Choose Final Closing (62F) or Intermediate Closing (62M) balance',
+        )}
+        badge={t.common.required}
         defaultOpen={true}
       >
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-                필드 옵션:
+                {pick('필드 옵션:', 'Field option:')}
               </span>
               {(['F', 'M'] as const).map((v) => (
                 <button
@@ -516,7 +540,10 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
               className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25"
             >
               <Calculator className="h-3.5 w-3.5" />
-              개시잔액 + 거래내역 기준 자동 계산
+              {pick(
+                '개시잔액 + 거래내역 기준 자동 계산',
+                'Auto-calculate from Opening Balance + Lines',
+              )}
             </button>
           </div>
 
@@ -530,9 +557,12 @@ export function Mt950Form({ fields, onChangeFields }: Mt950FormProps) {
 
       {/* Section 5: Optional Closing Available Balance (:64:) */}
       <SectionCard
-        title="Closing Available Balance — 마감 가용잔액 (:64:)"
-        subtitle="즉시 사용 가능한 마감 잔액"
-        badge="선택"
+        title={pick(
+          'Closing Available Balance — 마감 가용잔액 (:64:)',
+          'Closing Available Balance (:64:)',
+        )}
+        subtitle={pick('즉시 사용 가능한 마감 잔액', 'Immediately available closing balance')}
+        badge={t.common.optional}
         enabled={Boolean(availableBalance)}
         onToggle={toggleAvailableBalance}
         defaultOpen={Boolean(availableBalance)}

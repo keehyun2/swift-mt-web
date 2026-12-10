@@ -1,4 +1,5 @@
 import type React from 'react';
+import type { Locale } from '../i18n/translations';
 import type { ScenarioInfo, SwiftMessagePayload } from '../types/swift';
 import { createDefaultMt103Payload } from './mt103/defaults';
 import { Mt103Form } from './mt103/Mt103Form';
@@ -22,7 +23,7 @@ export interface RegisteredMessageUI {
   code: string;
   label: string;
   category: string;
-  description: string;
+  description: Record<Locale, string>;
   defaultScenario: string;
   fallbackScenarios: ScenarioInfo[];
   createDefaultPayload: () => SwiftMessagePayload;
@@ -38,7 +39,10 @@ export const MESSAGE_UI_REGISTRY: Record<string, RegisteredMessageUI> = {
     code: 'MT103',
     label: 'MT103 — Customer Credit Transfer',
     category: 'Category 1 · Customer Payments',
-    description: '단일 고객 해외송금 전문 (STP, FX Conversion, Cover Payment)',
+    description: {
+      ko: '단일 고객 해외송금 전문 (STP, FX Conversion, Cover Payment)',
+      en: 'Single Customer Credit Transfer (STP, FX Conversion, Cover Payment)',
+    },
     defaultScenario: 'standard',
     fallbackScenarios: [
       { id: 'standard', name: 'Standard Credit Transfer', description: '' },
@@ -54,7 +58,10 @@ export const MESSAGE_UI_REGISTRY: Record<string, RegisteredMessageUI> = {
     code: 'MT202',
     label: 'MT202 — FI Transfer & COV',
     category: 'Category 2 · Financial Institution Transfers',
-    description: '금융기관 간 자금이체 및 MT202 COV 커버 결제 (Sequence A + Sequence B)',
+    description: {
+      ko: '금융기관 간 자금이체 및 MT202 COV 커버 결제 (Sequence A + Sequence B)',
+      en: 'General Financial Institution Transfer & MT202 COV Cover Payment (Sequence A + Sequence B)',
+    },
     defaultScenario: 'standard',
     fallbackScenarios: [
       { id: 'standard', name: 'Standard FI Transfer', description: '' },
@@ -69,7 +76,10 @@ export const MESSAGE_UI_REGISTRY: Record<string, RegisteredMessageUI> = {
     code: 'MT300',
     label: 'MT300 — FX Confirmation',
     category: 'Category 3 · Treasury Markets',
-    description: '외환거래 확인서 (Spot, Forward, Swap, NDF, Split Settlement)',
+    description: {
+      ko: '외환거래 확인서 (Spot, Forward, Swap, NDF, Split Settlement)',
+      en: 'Foreign Exchange Confirmation (Spot, Forward, Swap, NDF, Split Settlement)',
+    },
     defaultScenario: 'standard',
     fallbackScenarios: [
       { id: 'standard', name: 'Standard FX Deal', description: '' },
@@ -84,7 +94,10 @@ export const MESSAGE_UI_REGISTRY: Record<string, RegisteredMessageUI> = {
     code: 'MT320',
     label: 'MT320 — Fixed Loan/Deposit',
     category: 'Category 3 · Treasury Markets',
-    description: '정기 예금·대출 거래 확인서 (신규 CONF, 롤오버 ROLL, 만기 MATU, 중개·세금·추가금액)',
+    description: {
+      ko: '정기 예금·대출 거래 확인서 (신규 CONF, 롤오버 ROLL, 만기 MATU, 중개·세금·추가금액)',
+      en: 'Fixed Loan/Deposit Confirmation (CONF, ROLL, MATU, Broker, Tax & Additional Amounts)',
+    },
     defaultScenario: 'standard',
     fallbackScenarios: [
       { id: 'standard', name: 'Standard Confirmation (CONF)', description: '' },
@@ -99,7 +112,10 @@ export const MESSAGE_UI_REGISTRY: Record<string, RegisteredMessageUI> = {
     code: 'MT940',
     label: 'MT940 — Customer Statement',
     category: 'Category 9 · Cash Management & Customer Status',
-    description: '고객 계좌 거래내역서 (개시/마감 잔액, 거래내역 :61:/:86:, 가용잔액 :64:/:65:)',
+    description: {
+      ko: '고객 계좌 거래내역서 (개시/마감 잔액, 거래내역 :61:/:86:, 가용잔액 :64:/:65:)',
+      en: 'Customer Statement Message (Opening/Closing Balances, Statement Lines :61:/:86:, Available Balances :64:/:65:)',
+    },
     defaultScenario: 'daily_account_statement',
     fallbackScenarios: [
       { id: 'daily_account_statement', name: 'Daily Account Statement', description: '' },
@@ -114,7 +130,10 @@ export const MESSAGE_UI_REGISTRY: Record<string, RegisteredMessageUI> = {
     code: 'MT950',
     label: 'MT950 — Statement Message',
     category: 'Category 9 · Cash Management & Customer Status',
-    description: '금융기관 계좌 거래내역서 (Nostro/Vostro, 60F/60M, 61 반복, 62F/62M, 64)',
+    description: {
+      ko: '금융기관 계좌 거래내역서 (Nostro/Vostro, 60F/60M, 61 반복, 62F/62M, 64)',
+      en: 'Financial Institution Statement Message (Nostro/Vostro, 60F/60M, repeating :61:, 62F/62M, 64)',
+    },
     defaultScenario: 'simplified_statement',
     fallbackScenarios: [
       { id: 'simplified_statement', name: 'Simplified Statement', description: '' },

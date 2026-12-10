@@ -15,6 +15,11 @@
           }
           var scale = localStorage.getItem('swift-mt-scale') || 'normal';
           document.documentElement.setAttribute('data-ui-scale', scale);
+          var lang = localStorage.getItem('swift-mt-lang');
+          if (lang !== 'ko' && lang !== 'en') {
+            lang = (navigator.language || '').toLowerCase().indexOf('ko') === 0 ? 'ko' : 'en';
+          }
+          document.documentElement.setAttribute('lang', lang);
         } catch (e) {}
       })();
     </script>

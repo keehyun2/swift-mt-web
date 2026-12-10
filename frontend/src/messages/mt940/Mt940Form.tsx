@@ -5,6 +5,7 @@ import {
   SectionCard,
   selectClass,
 } from '../../components/swift/FormPrimitives';
+import { useI18n } from '../../i18n/I18nContext';
 import { calculateClosingBalance } from './defaults';
 
 interface Mt940FormProps {
@@ -33,6 +34,7 @@ function BalanceFields({
   value: Record<string, any>;
   onChange: (next: Record<string, any>) => void;
 }) {
+  const { pick } = useI18n();
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
       <FieldWrapper tag={tag} label="D/C Mark" required hint="C=Credit, D=Debit">
@@ -41,8 +43,8 @@ function BalanceFields({
           value={value.debit_credit_mark ?? 'C'}
           onChange={(e) => onChange({ ...value, debit_credit_mark: e.target.value })}
         >
-          <option value="C">C — Credit (대변/잔액+)</option>
-          <option value="D">D — Debit (차변/잔액-)</option>
+          <option value="C">{pick('C — Credit (대변/잔액+)', 'C — Credit (+)')}</option>
+          <option value="D">{pick('D — Debit (차변/잔액-)', 'D — Debit (-)')}</option>
         </select>
       </FieldWrapper>
 
@@ -83,6 +85,7 @@ function BalanceFields({
 }
 
 export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
+  const { t, pick } = useI18n();
   const setField = (key: string, value: any) => {
     const next = { ...fields };
     if (value === undefined || value === null || value === '') {
@@ -211,9 +214,12 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
     <div className="space-y-4">
       {/* Section 1: Statement Header */}
       <SectionCard
-        title="Statement Header — 기본 정보"
-        subtitle="거래 참조번호, 계좌 식별번호 및 거래내역서 일련번호"
-        badge="필수"
+        title={pick('Statement Header — 기본 정보', 'Statement Header')}
+        subtitle={pick(
+          '거래 참조번호, 계좌 식별번호 및 거래내역서 일련번호',
+          'Transaction reference, account identification & statement sequence number',
+        )}
+        badge={t.common.required}
         defaultOpen={true}
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
@@ -227,7 +233,7 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
             />
           </FieldWrapper>
 
-          <FieldWrapper tag="21" label="Related Reference" hint="선택 · max 16x">
+          <FieldWrapper tag="21" label="Related Reference" hint={t.common.optionalWithHint('max 16x')}>
             <input
               className={inputClass}
               value={fields['21']?.reference ?? ''}
@@ -269,7 +275,7 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
             />
           </FieldWrapper>
 
-          <FieldWrapper tag="28C" label="Sequence Number" hint="선택 · /5n">
+          <FieldWrapper tag="28C" label="Sequence Number" hint={t.common.optionalWithHint('/5n')}>
             <input
               type="number"
               min={0}
@@ -297,9 +303,12 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
 
       {/* Section 2: Opening Balance (:60F:) */}
       <SectionCard
-        title="Opening Balance — 개시 잔액 (:60F:)"
-        subtitle="거래내역서 시작 시점의 계좌 잔액 (Rule C2: 통화코드 앞 2자리 일관성 검증 기준)"
-        badge="필수"
+        title={pick('Opening Balance — 개시 잔액 (:60F:)', 'Opening Balance (:60F:)')}
+        subtitle={pick(
+          '거래내역서 시작 시점의 계좌 잔액 (Rule C2: 통화코드 앞 2자리 일관성 검증 기준)',
+          'Account balance at start of statement (Rule C2: currency consistency reference)',
+        )}
+        badge={t.common.required}
         defaultOpen={true}
       >
         <BalanceFields tag="60F" value={opening} onChange={(next) => setField('60F', next)} />
@@ -307,9 +316,12 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
 
       {/* Section 3: Statement Lines (:61: / :86:) */}
       <SectionCard
-        title="Statement Lines — 거래 내역 (:61: / :86:)"
-        subtitle="최소 1건 ~ 최대 500건의 개별 입출금 거래 및 상세 적요"
-        badge={`${statementLines.length}건`}
+        title={pick('Statement Lines — 거래 내역 (:61: / :86:)', 'Statement Lines (:61: / :86:)')}
+        subtitle={pick(
+          '최소 1건 ~ 최대 500건의 개별 입출금 거래 및 상세 적요',
+          '1 to 500 debit/credit transaction entries with optional narrative details',
+        )}
+        badge={t.common.countItems(statementLines.length)}
         defaultOpen={true}
       >
         <div className="space-y-4">
@@ -356,12 +368,15 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
                     className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-rose-400 dark:hover:bg-rose-500/10"
                     title={
                       statementLines.length <= 1
-                        ? 'MT940은 최소 1건의 거래내역(:61:)이 필요합니다'
-                        : '거래내역 삭제'
+                        ? pick(
+                            'MT940은 최소 1건의 거래내역(:61:)이 필요합니다',
+                            'MT940 requires at least 1 statement line (:61:)',
+                          )
+                        : pick('거래내역 삭제', 'Remove statement line')
                     }
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    삭제
+                    {t.common.delete}
                   </button>
                 </div>
 
@@ -375,7 +390,7 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
                     />
                   </FieldWrapper>
 
-                  <FieldWrapper label="Entry Date" hint="선택 · MMDD">
+                  <FieldWrapper label="Entry Date" hint={t.common.optionalWithHint('MMDD')}>
                     <input
                       className={inputClass}
                       value={f61.entry_date ?? ''}
@@ -395,14 +410,14 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
                       value={f61.debit_credit_mark ?? 'C'}
                       onChange={(e) => updateLine61(idx, { debit_credit_mark: e.target.value })}
                     >
-                      <option value="C">C — Credit (입금)</option>
-                      <option value="D">D — Debit (출금)</option>
+                      <option value="C">{pick('C — Credit (입금)', 'C — Credit')}</option>
+                      <option value="D">{pick('D — Debit (출금)', 'D — Debit')}</option>
                       <option value="RC">RC — Reversal of Credit</option>
                       <option value="RD">RD — Reversal of Debit</option>
                     </select>
                   </FieldWrapper>
 
-                  <FieldWrapper label="Funds Code" hint="선택 · 1!a">
+                  <FieldWrapper label="Funds Code" hint={t.common.optionalWithHint('1!a')}>
                     <input
                       className={inputClass}
                       value={f61.funds_code ?? ''}
@@ -431,7 +446,11 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
                     />
                   </FieldWrapper>
 
-                  <FieldWrapper label="Transaction Type" required hint="1!a3!c (예: NTRF)">
+                  <FieldWrapper
+                    label="Transaction Type"
+                    required
+                    hint={pick('1!a3!c (예: NTRF)', '1!a3!c (e.g. NTRF)')}
+                  >
                     <input
                       list="mt940-tx-types"
                       className={inputClass}
@@ -458,7 +477,7 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
                     />
                   </FieldWrapper>
 
-                  <FieldWrapper label="Bank Reference" hint="선택 · //16x">
+                  <FieldWrapper label="Bank Reference" hint={t.common.optionalWithHint('//16x')}>
                     <input
                       className={inputClass}
                       value={f61.bank_reference ?? ''}
@@ -472,7 +491,10 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
                 </div>
 
                 <div className="mt-3.5 grid grid-cols-1 gap-3.5 lg:grid-cols-2">
-                  <FieldWrapper label="Supplementary Details" hint="선택 · max 34x">
+                  <FieldWrapper
+                    label="Supplementary Details"
+                    hint={t.common.optionalWithHint('max 34x')}
+                  >
                     <input
                       className={inputClass}
                       value={f61.supplementary_details ?? ''}
@@ -487,7 +509,7 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
                   <FieldWrapper
                     tag="86"
                     label="Information to Account Owner"
-                    hint="선택 · 최대 6줄 × 65자"
+                    hint={pick('선택 · 최대 6줄 × 65자', 'Optional · max 6 lines × 65 chars')}
                   >
                     <textarea
                       rows={3}
@@ -508,16 +530,19 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
             className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:border-indigo-400 hover:bg-indigo-100/70 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
           >
             <Plus className="h-4 w-4" />
-            거래 내역(:61:) 추가
+            {pick('거래 내역(:61:) 추가', 'Add Statement Line (:61:)')}
           </button>
         </div>
       </SectionCard>
 
       {/* Section 4: Closing Balance (:62F:) */}
       <SectionCard
-        title="Closing Balance — 마감 잔액 (:62F:)"
-        subtitle="거래내역서 종료 시점의 최종 계좌 잔액"
-        badge="필수"
+        title={pick('Closing Balance — 마감 잔액 (:62F:)', 'Closing Balance (:62F:)')}
+        subtitle={pick(
+          '거래내역서 종료 시점의 최종 계좌 잔액',
+          'Final account balance at end of statement',
+        )}
+        badge={t.common.required}
         defaultOpen={true}
       >
         <div className="space-y-4">
@@ -528,7 +553,10 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
               className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25"
             >
               <Calculator className="h-3.5 w-3.5" />
-              개시잔액 + 거래내역 기준 자동 계산
+              {pick(
+                '개시잔액 + 거래내역 기준 자동 계산',
+                'Auto-calculate from Opening Balance + Lines',
+              )}
             </button>
           </div>
           <BalanceFields tag="62F" value={closing} onChange={(next) => setField('62F', next)} />
@@ -537,9 +565,15 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
 
       {/* Section 5: Optional Closing Available Balance (:64:) */}
       <SectionCard
-        title="Closing Available Balance — 마감 가용잔액 (:64:)"
-        subtitle="지급보류·미결제 항목을 반영한 즉시 사용 가능 잔액"
-        badge="선택"
+        title={pick(
+          'Closing Available Balance — 마감 가용잔액 (:64:)',
+          'Closing Available Balance (:64:)',
+        )}
+        subtitle={pick(
+          '지급보류·미결제 항목을 반영한 즉시 사용 가능 잔액',
+          'Immediately available balance reflecting holds and pending items',
+        )}
+        badge={t.common.optional}
         enabled={Boolean(availableBalance)}
         onToggle={toggleAvailableBalance}
         defaultOpen={Boolean(availableBalance)}
@@ -555,9 +589,15 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
 
       {/* Section 6: Optional Forward Available Balance (:65:) */}
       <SectionCard
-        title="Forward Available Balance — 선일자 가용잔액 (:65:)"
-        subtitle="미래 Value Date 기준 가용 예정 잔액 (반복 가능)"
-        badge="선택"
+        title={pick(
+          'Forward Available Balance — 선일자 가용잔액 (:65:)',
+          'Forward Available Balance (:65:)',
+        )}
+        subtitle={pick(
+          '미래 Value Date 기준 가용 예정 잔액 (반복 가능)',
+          'Projected available balances for future value dates (repeatable)',
+        )}
+        badge={t.common.optional}
         enabled={forwardBalances.length > 0}
         onToggle={toggleForwardBalances}
         defaultOpen={forwardBalances.length > 0}
@@ -581,7 +621,7 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
                   className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-rose-600 transition hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-900 dark:text-rose-400"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  삭제
+                  {t.common.delete}
                 </button>
               </div>
               <BalanceFields
@@ -611,7 +651,7 @@ export function Mt940Form({ fields, onChangeFields }: Mt940FormProps) {
             className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100/70 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300"
           >
             <Plus className="h-4 w-4" />
-            선일자 가용잔액(:65:) 추가
+            {pick('선일자 가용잔액(:65:) 추가', 'Add Forward Available Balance (:65:)')}
           </button>
         </div>
       </SectionCard>

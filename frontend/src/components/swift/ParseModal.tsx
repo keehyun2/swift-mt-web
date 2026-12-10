@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { FileCode2, X } from 'lucide-react';
+import { useI18n } from '../../i18n/I18nContext';
 
 interface ParseModalProps {
   open: boolean;
@@ -8,6 +9,7 @@ interface ParseModalProps {
 }
 
 export function ParseModal({ open, onClose, onParse }: ParseModalProps) {
+  const { t } = useI18n();
   const [raw, setRaw] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,7 +55,7 @@ export function ParseModal({ open, onClose, onParse }: ParseModalProps) {
 
   const handleSubmit = async () => {
     if (!raw.trim()) {
-      setError('SWIFT FIN 전문 원문을 입력하세요.');
+      setError(t.parseModal.emptyError);
       return;
     }
     setLoading(true);
@@ -63,7 +65,7 @@ export function ParseModal({ open, onClose, onParse }: ParseModalProps) {
       setRaw('');
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : '파싱 중 오류가 발생했습니다.');
+      setError(err instanceof Error ? err.message : t.parseModal.parseFailed);
     } finally {
       setLoading(false);
     }
@@ -82,17 +84,17 @@ export function ParseModal({ open, onClose, onParse }: ParseModalProps) {
           <FileCode2 aria-hidden="true" className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
           <div>
             <h1 id={titleId} className="text-base font-bold text-slate-900 dark:text-slate-100">
-              SWIFT FIN 전문 가져오기 (Parse)
+              {t.parseModal.title}
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-400">
-              기존 MT 전문 원문을 붙여넣으면 자동으로 파싱해 입력 폼에 채워 넣습니다.
+              {t.parseModal.subtitle}
             </p>
           </div>
         </div>
         <button
           type="button"
           onClick={onClose}
-          aria-label="모달 닫기"
+          aria-label={t.parseModal.closeAria}
           className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200 dark:focus-visible:outline-indigo-400"
         >
           <X aria-hidden="true" className="h-5 w-5" />
@@ -101,7 +103,7 @@ export function ParseModal({ open, onClose, onParse }: ParseModalProps) {
 
       <div className="space-y-3 p-6">
         <label htmlFor={textareaId} className="sr-only">
-          SWIFT FIN 전문 원문
+          {t.parseModal.textareaLabel}
         </label>
         <textarea
           id={textareaId}
@@ -130,7 +132,7 @@ export function ParseModal({ open, onClose, onParse }: ParseModalProps) {
           onClick={onClose}
           className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-700 dark:bg-transparent dark:text-slate-300 dark:hover:bg-slate-800 dark:focus-visible:outline-indigo-400"
         >
-          취소
+          {t.common.cancel}
         </button>
         <button
           type="button"
@@ -138,7 +140,7 @@ export function ParseModal({ open, onClose, onParse }: ParseModalProps) {
           disabled={loading}
           className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 dark:focus-visible:outline-indigo-400"
         >
-          {loading ? '파싱 중...' : '파싱 후 폼에 반영'}
+          {loading ? t.parseModal.parsing : t.parseModal.applyToForm}
         </button>
       </div>
     </dialog>

@@ -4,6 +4,8 @@ import { ApiRequestError, swiftApi } from './api/client';
 import { FinPreviewPanel } from './components/swift/FinPreviewPanel';
 import { HeaderForm } from './components/swift/HeaderForm';
 import { ParseModal } from './components/swift/ParseModal';
+import { useI18n } from './i18n/I18nContext';
+import type { Locale } from './i18n/translations';
 import { MESSAGE_UI_REGISTRY } from './messages/registry';
 import type {
   MessageSpec,
@@ -14,10 +16,9 @@ import type {
 type ThemeMode = 'light' | 'dark';
 type UiScale = 'compact' | 'normal' | 'large';
 
-const SCALE_OPTIONS: { id: UiScale; label: string }[] = [
-  { id: 'compact', label: '작게' },
-  { id: 'normal', label: '보통' },
-  { id: 'large', label: '크게' },
+const LANG_OPTIONS: { id: Locale; short: string; name: string }[] = [
+  { id: 'ko', short: 'KO', name: '한국어' },
+  { id: 'en', short: 'EN', name: 'English' },
 ];
 
 function readStoredTheme(): ThemeMode | null {
@@ -40,6 +41,7 @@ function readStoredScale(): UiScale {
 }
 
 export default function App() {
+  const { lang, setLang, t } = useI18n();
   const [themeOverride, setThemeOverride] = useState<ThemeMode | null>(readStoredTheme);
   const [systemTheme, setSystemTheme] = useState<ThemeMode>(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -64,6 +66,12 @@ export default function App() {
 
   const activeUI = MESSAGE_UI_REGISTRY[selectedCode] ?? MESSAGE_UI_REGISTRY.MT300;
   const activeSpec = specs.find((s) => s.code === selectedCode);
+
+  const scaleOptions: { id: UiScale; label: string }[] = [
+    { id: 'compact', label: t.app.scaleCompact },
+    { id: 'normal', label: t.app.scaleNormal },
+    { id: 'large', label: t.app.scaleLarge },
+  ];
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -163,7 +171,7 @@ export default function App() {
         setApiError({ message: err.message, fieldPath: err.fieldPath });
       } else {
         setApiError({
-          message: err instanceof Error ? err.message : '샘플 로드에 실패했습니다.',
+          message: err instanceof Error ? err.message : t.app.sampleLoadFailed,
         });
       }
     } finally {
@@ -183,7 +191,7 @@ export default function App() {
         setApiError({ message: err.message, fieldPath: err.fieldPath });
       } else {
         setApiError({
-          message: err instanceof Error ? err.message : '전문 생성 중 오류가 발생했습니다.',
+          message: err instanceof Error ? err.message : t.app.generateFailed,
         });
       }
     } finally {
@@ -195,7 +203,7 @@ export default function App() {
     const res = await swiftApi.parse(raw);
     if (!MESSAGE_UI_REGISTRY[res.code]) {
       throw new Error(
-        `현재 UI는 ${res.code} 편집을 아직 지원하지 않습니다. (지원: ${Object.keys(MESSAGE_UI_REGISTRY).join(', ')})`,
+        t.app.unsupportedMessageType(res.code, Object.keys(MESSAGE_UI_REGISTRY).join(', ')),
       );
     }
     if (res.code !== selectedCode) {
@@ -219,7 +227,7 @@ export default function App() {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
-        본문으로 건너뛰기
+        {t.app.skipToContent}
       </a>
 
       {/* Top Navbar */}
@@ -239,17 +247,17 @@ export default function App() {
                 </span>
               </div>
               <p className="text-sm text-slate-600 dark:text-slate-400">
-                Type-safe SWIFT FIN 전문 생성 · 검증 · 파싱 도구
+                {t.app.subtitle}
               </p>
             </div>
           </div>
 
-          {/* Controls: Message Type, Parse, Size Scale, Theme */}
+          {/* Controls: Message Type, Parse, Language, Size Scale, Theme */}
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:focus-within:outline-indigo-400">
               <Layers aria-hidden="true" className="h-4 w-4 text-slate-500 dark:text-slate-400" />
               <select
-                aria-label="메시지 유형 선택"
+                aria-label={t.app.selectMessageType}
                 value={selectedCode}
                 onChange={(e) => {
                   const code = e.target.value;
@@ -276,16 +284,44 @@ export default function App() {
               className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:outline-indigo-400"
             >
               <FileCode2 aria-hidden="true" className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-              FIN 원문 가져오기
+              {t.app.importFin}
             </button>
+
+            {/* Language Switcher */}
+            <div
+              className="inline-flex h-10 items-center rounded-lg border border-slate-300 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-900"
+              role="group"
+              aria-label={t.app.languageGroup}
+            >
+              {LANG_OPTIONS.map((opt) => {
+                const active = lang === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    lang={opt.id}
+                    aria-label={opt.name}
+                    aria-pressed={active}
+                    onClick={() => setLang(opt.id)}
+                    className={`inline-flex h-full items-center whitespace-nowrap rounded-md px-2.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400 ${
+                      active
+                        ? 'bg-white text-indigo-700 shadow-xs dark:bg-indigo-600 dark:text-white'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    {opt.short}
+                  </button>
+                );
+              })}
+            </div>
 
             {/* UI Scale Control */}
             <div
               className="inline-flex h-10 items-center rounded-lg border border-slate-300 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-900"
               role="group"
-              aria-label="화면 크기 조절"
+              aria-label={t.app.uiScaleGroup}
             >
-              {SCALE_OPTIONS.map((opt) => {
+              {scaleOptions.map((opt) => {
                 const active = uiScale === opt.id;
                 return (
                   <button
@@ -309,19 +345,19 @@ export default function App() {
             <button
               type="button"
               onClick={handleToggleTheme}
-              aria-label={resolvedTheme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환'}
+              aria-label={resolvedTheme === 'dark' ? t.app.switchToLight : t.app.switchToDark}
               className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:outline-indigo-400"
-              title={resolvedTheme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환'}
+              title={resolvedTheme === 'dark' ? t.app.switchToLight : t.app.switchToDark}
             >
               {resolvedTheme === 'dark' ? (
                 <>
                   <Sun aria-hidden="true" className="h-4 w-4 text-amber-400" />
-                  <span>라이트</span>
+                  <span>{t.app.light}</span>
                 </>
               ) : (
                 <>
                   <Moon aria-hidden="true" className="h-4 w-4 text-indigo-600" />
-                  <span>다크</span>
+                  <span>{t.app.dark}</span>
                 </>
               )}
             </button>
@@ -338,14 +374,14 @@ export default function App() {
               {activeUI.label}
             </div>
             <div className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
-              {activeUI.description}
+              {activeUI.description[lang]}
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-400">
               <Sparkles aria-hidden="true" className="h-4 w-4 text-amber-500 dark:text-amber-400" />
-              시나리오 프리셋:
+              {t.app.scenarioPresets}
             </span>
             {(activeSpec?.scenarios ?? activeUI.fallbackScenarios).map((sc) => (
               <button

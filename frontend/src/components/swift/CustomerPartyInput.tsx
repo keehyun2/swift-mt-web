@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useI18n } from '../../i18n/I18nContext';
 import { FieldWrapper, inputClass, selectClass } from './FormPrimitives';
 
 type OrderingOption = 'A' | 'F' | 'K';
@@ -16,11 +17,13 @@ interface CustomerPartyInputProps {
  * Shared by MT103 and MT202 COV (Sequence B).
  */
 export function OrderingCustomerInput({
-  label = 'Ordering Customer (송금인)',
+  label,
   required,
   container,
   onChangeContainer,
 }: CustomerPartyInputProps) {
+  const { t } = useI18n();
+  const resolvedLabel = label ?? t.party.orderingCustomerDefault;
   const selectId = useId();
   const activeOption: OrderingOption | 'NONE' =
     (['50K', '50A', '50F'] as const).find((k) => container[k] !== undefined)?.slice(2) as
@@ -63,7 +66,7 @@ export function OrderingCustomerInput({
   return (
     <FieldWrapper
       tag={activeKey ?? '50a'}
-      label={label}
+      label={resolvedLabel}
       required={required}
       hint="Option A/F/K"
       htmlFor={selectId}
@@ -76,7 +79,7 @@ export function OrderingCustomerInput({
             value={activeOption}
             onChange={(e) => switchOption(e.target.value as OrderingOption | 'NONE')}
           >
-            {!required && <option value="NONE">미사용</option>}
+            {!required && <option value="NONE">{t.common.unused}</option>}
             <option value="K">50K (Account + Name)</option>
             <option value="A">50A (Account + BIC)</option>
             <option value="F">50F (Structured Party)</option>
@@ -85,7 +88,7 @@ export function OrderingCustomerInput({
           {activeOption === 'A' && (
             <input
               className={inputClass}
-              aria-label={`${label} BIC`}
+              aria-label={`${resolvedLabel} BIC`}
               spellCheck={false}
               autoCorrect="off"
               value={value?.bic ?? ''}
@@ -102,7 +105,7 @@ export function OrderingCustomerInput({
           {activeOption === 'K' && (
             <input
               className={inputClass}
-              aria-label={`${label} Account`}
+              aria-label={`${resolvedLabel} Account`}
               spellCheck={false}
               autoCorrect="off"
               value={value?.account ?? ''}
@@ -119,7 +122,7 @@ export function OrderingCustomerInput({
           {activeOption === 'F' && (
             <input
               className={inputClass}
-              aria-label={`${label} Party Identifier`}
+              aria-label={`${resolvedLabel} Party Identifier`}
               spellCheck={false}
               autoCorrect="off"
               value={value?.party_identifier ?? ''}
@@ -137,7 +140,7 @@ export function OrderingCustomerInput({
         {activeOption === 'A' && (
           <input
             className={`${inputClass} text-sm`}
-            aria-label={`${label} Account / Party Identifier`}
+            aria-label={`${resolvedLabel} Account / Party Identifier`}
             spellCheck={false}
             autoCorrect="off"
             value={value?.party_identifier ?? ''}
@@ -154,7 +157,7 @@ export function OrderingCustomerInput({
         {(activeOption === 'K' || activeOption === 'F') && (
           <textarea
             className={`${inputClass} min-h-[84px] text-sm`}
-            aria-label={`${label} Name and Address`}
+            aria-label={`${resolvedLabel} Name and Address`}
             spellCheck={false}
             autoCorrect="off"
             value={Array.isArray(value?.name_and_address) ? value.name_and_address.join('\n') : ''}
@@ -180,11 +183,13 @@ export function OrderingCustomerInput({
  * Shared by MT103 and MT202 COV (Sequence B).
  */
 export function BeneficiaryCustomerInput({
-  label = 'Beneficiary Customer (수취인)',
+  label,
   required,
   container,
   onChangeContainer,
 }: CustomerPartyInputProps) {
+  const { t } = useI18n();
+  const resolvedLabel = label ?? t.party.beneficiaryCustomerDefault;
   const selectId = useId();
   const activeOption: BeneficiaryOption | 'NONE' =
     container['59'] !== undefined
@@ -234,7 +239,7 @@ export function BeneficiaryCustomerInput({
   return (
     <FieldWrapper
       tag={activeKey ?? '59a'}
-      label={label}
+      label={resolvedLabel}
       required={required}
       hint="59 / 59A / 59F"
       htmlFor={selectId}
@@ -247,7 +252,7 @@ export function BeneficiaryCustomerInput({
             value={activeOption}
             onChange={(e) => switchOption(e.target.value as BeneficiaryOption | 'NONE')}
           >
-            {!required && <option value="NONE">미사용</option>}
+            {!required && <option value="NONE">{t.common.unused}</option>}
             <option value="NO_OPT">59 (Account + Name)</option>
             <option value="A">59A (Account + BIC)</option>
             <option value="F">59F (Structured Party)</option>
@@ -256,7 +261,7 @@ export function BeneficiaryCustomerInput({
           {activeOption === 'NO_OPT' && (
             <input
               className={inputClass}
-              aria-label={`${label} Account / IBAN`}
+              aria-label={`${resolvedLabel} Account / IBAN`}
               spellCheck={false}
               autoCorrect="off"
               value={value?.account ?? ''}
@@ -273,7 +278,7 @@ export function BeneficiaryCustomerInput({
           {activeOption === 'A' && (
             <input
               className={inputClass}
-              aria-label={`${label} BIC`}
+              aria-label={`${resolvedLabel} BIC`}
               spellCheck={false}
               autoCorrect="off"
               value={value?.bic ?? ''}
@@ -290,7 +295,7 @@ export function BeneficiaryCustomerInput({
           {activeOption === 'F' && (
             <input
               className={inputClass}
-              aria-label={`${label} Party Identifier`}
+              aria-label={`${resolvedLabel} Party Identifier`}
               spellCheck={false}
               autoCorrect="off"
               value={value?.party_identifier ?? ''}
@@ -308,7 +313,7 @@ export function BeneficiaryCustomerInput({
         {activeOption === 'A' && (
           <input
             className={`${inputClass} text-sm`}
-            aria-label={`${label} Account / IBAN`}
+            aria-label={`${resolvedLabel} Account / IBAN`}
             spellCheck={false}
             autoCorrect="off"
             value={value?.account ?? ''}
@@ -325,7 +330,7 @@ export function BeneficiaryCustomerInput({
         {(activeOption === 'NO_OPT' || activeOption === 'F') && (
           <textarea
             className={`${inputClass} min-h-[84px] text-sm`}
-            aria-label={`${label} Name and Address`}
+            aria-label={`${resolvedLabel} Name and Address`}
             spellCheck={false}
             autoCorrect="off"
             value={Array.isArray(value?.name_and_address) ? value.name_and_address.join('\n') : ''}
