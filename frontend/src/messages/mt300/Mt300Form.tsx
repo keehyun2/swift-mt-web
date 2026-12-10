@@ -209,21 +209,21 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
             </FieldWrapper>
 
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
-                  <span className="inline-flex items-center rounded bg-indigo-500/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-indigo-300 ring-1 ring-inset ring-indigo-500/30">
+              <div className="flex items-center justify-between gap-2">
+                <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  <span className="inline-flex items-center rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-500/30">
                     :22C:
                   </span>
                   <span>Common Reference</span>
-                  <span className="text-rose-400">*</span>
+                  <span className="text-rose-500 dark:text-rose-400">*</span>
                 </label>
                 <button
                   type="button"
                   onClick={handleAuto22C}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-400 hover:text-indigo-300"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
                   title="Party A/B BIC와 환율로 자동 계산"
                 >
-                  <Wand2 className="h-3 w-3" />
+                  <Wand2 className="h-3.5 w-3.5" />
                   자동 계산
                 </button>
               </div>
@@ -269,7 +269,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
           </div>
 
           {/* Parties */}
-          <div className="grid grid-cols-1 gap-4 border-t border-slate-800/80 pt-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 border-t border-slate-200 pt-4 dark:border-slate-800/80 md:grid-cols-2">
             <PartyFieldInput
               baseTag="82"
               label="Party A"
@@ -289,7 +289,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
           </div>
 
           {/* Indicators */}
-          <div className="grid grid-cols-2 gap-4 border-t border-slate-800/80 pt-4 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 border-t border-slate-200 pt-4 dark:border-slate-800/80 md:grid-cols-4">
             <FieldWrapper tag="17T" label="Block Trade">
               <select
                 className={selectClass}
@@ -347,8 +347,8 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
 
           {/* Conditional NDF Block */}
           {isNdf && (
-            <div className="rounded-xl border border-indigo-500/30 bg-indigo-950/20 p-4">
-              <div className="mb-3 text-xs font-semibold text-indigo-300">
+            <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 dark:border-indigo-500/30 dark:bg-indigo-950/20">
+              <div className="mb-3 text-sm font-bold text-indigo-700 dark:text-indigo-300">
                 NDF (Non-Deliverable Forward) 세부 항목
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -472,12 +472,12 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
           {/* B1 Bought & B2 Sold */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {/* B1 Bought */}
-            <div className="space-y-4 rounded-xl border border-emerald-500/25 bg-emerald-950/15 p-4">
+            <div className="space-y-4 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-500/25 dark:bg-emerald-950/15">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold tracking-wide text-emerald-300 uppercase">
+                <h4 className="text-sm font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">
                   Subsequence B1 — Amount Bought
                 </h4>
-                <span className="font-mono text-[11px] text-emerald-400/80">:32B:</span>
+                <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400/80">:32B:</span>
               </div>
 
               <div className="grid grid-cols-3 gap-2">
@@ -547,12 +547,12 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
             </div>
 
             {/* B2 Sold */}
-            <div className="space-y-4 rounded-xl border border-sky-500/25 bg-sky-950/15 p-4">
+            <div className="space-y-4 rounded-xl border border-sky-200 bg-sky-50/50 p-4 dark:border-sky-500/25 dark:bg-sky-950/15">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold tracking-wide text-sky-300 uppercase">
+                <h4 className="text-sm font-bold tracking-wide text-sky-800 uppercase dark:text-sky-300">
                   Subsequence B2 — Amount Sold
                 </h4>
-                <span className="font-mono text-[11px] text-sky-400/80">:33B:</span>
+                <span className="font-mono text-xs font-semibold text-sky-700 dark:text-sky-400/80">:33B:</span>
               </div>
 
               <div className="grid grid-cols-3 gap-2">
@@ -730,7 +730,7 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
 
             <FieldWrapper tag="72" label="Sender to Receiver Information" hint="최대 6줄">
               <textarea
-                className={`${inputClass} min-h-[72px] text-xs`}
+                className={`${inputClass} min-h-[84px] text-sm`}
                 value={Array.isArray(seqC['72']?.information) ? seqC['72'].information.join('\n') : ''}
                 onChange={(e) => {
                   const next = { ...seqC };
@@ -761,9 +761,9 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
         {seqD && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-400">
-                총 정산 건수 (<code className="text-indigo-300">:16A:</code>):{' '}
-                <strong className="text-slate-100">{seqD.settlements?.length ?? 0}</strong>건
+              <span className="text-sm text-slate-600 dark:text-slate-400">
+                총 정산 건수 (<code className="font-semibold text-indigo-700 dark:text-indigo-300">:16A:</code>):{' '}
+                <strong className="text-slate-900 dark:text-slate-100">{seqD.settlements?.length ?? 0}</strong>건
               </span>
               <button
                 type="button"
@@ -777,9 +777,9 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                     },
                   ])
                 }
-                className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-indigo-300 hover:bg-slate-700"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-transparent dark:bg-slate-800 dark:text-indigo-300 dark:hover:bg-slate-700"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-4 w-4" />
                 정산 항목 추가
               </button>
             </div>
@@ -787,10 +787,10 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
             {(seqD.settlements ?? []).map((item: any, idx: number) => (
               <div
                 key={idx}
-                className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/60 p-4"
+                className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-300">
+                  <span className="text-sm font-bold text-slate-800 dark:text-slate-200">
                     Split Settlement #{idx + 1}
                   </span>
                   {(seqD.settlements?.length ?? 0) > 1 && (
@@ -801,9 +801,9 @@ export function Mt300Form({ fields, onChangeFields }: Mt300FormProps) {
                           seqD.settlements.filter((_: any, i: number) => i !== idx),
                         )
                       }
-                      className="inline-flex items-center gap-1 text-xs text-rose-400 hover:text-rose-300"
+                      className="inline-flex items-center gap-1 text-sm font-medium text-rose-600 hover:text-rose-500 dark:text-rose-400 dark:hover:text-rose-300"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4" />
                       삭제
                     </button>
                   )}

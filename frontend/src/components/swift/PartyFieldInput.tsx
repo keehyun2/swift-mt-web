@@ -63,7 +63,7 @@ export function PartyFieldInput({
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <select
-            className={`${selectClass} !w-32 shrink-0`}
+            className={`${selectClass} !w-40 shrink-0`}
             value={activeOption}
             onChange={(e) => switchOption(e.target.value as PartyOption | 'NONE')}
           >
@@ -90,7 +90,7 @@ export function PartyFieldInput({
 
         {activeOption === 'A' && (
           <input
-            className={`${inputClass} text-xs`}
+            className={`${inputClass} text-sm`}
             value={value?.party_identifier ?? ''}
             onChange={(e) => {
               const v = e.target.value.trim();
@@ -105,7 +105,7 @@ export function PartyFieldInput({
 
         {activeOption === 'D' && (
           <textarea
-            className={`${inputClass} min-h-[68px] text-xs`}
+            className={`${inputClass} min-h-[84px] text-sm`}
             value={Array.isArray(value?.name_and_address) ? value.name_and_address.join('\n') : ''}
             onChange={(e) =>
               updateValue({
@@ -118,7 +118,7 @@ export function PartyFieldInput({
 
         {activeOption === 'J' && (
           <textarea
-            className={`${inputClass} min-h-[60px] text-xs`}
+            className={`${inputClass} min-h-[76px] text-sm`}
             value={Array.isArray(value?.lines) ? value.lines.join('\n') : ''}
             onChange={(e) =>
               updateValue({
