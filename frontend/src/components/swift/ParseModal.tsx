@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { FileCode2, X } from 'lucide-react';
 
 interface ParseModalProps {
@@ -11,8 +11,45 @@ export function ParseModal({ open, onClose, onParse }: ParseModalProps) {
   const [raw, setRaw] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const textareaId = useId();
 
-  if (!open) return null;
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open) {
+      if (!dialog.open) dialog.showModal();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
+
+    const outside = (e: PointerEvent) => {
+      const r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+
+    let pressedOutside = false;
+    const onPointerDown = (e: PointerEvent) => {
+      pressedOutside = outside(e);
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (pressedOutside && outside(e)) dialog.close();
+      pressedOutside = false;
+    };
+
+    dialog.addEventListener('pointerdown', onPointerDown);
+    dialog.addEventListener('pointerup', onPointerUp);
+    return () => {
+      dialog.removeEventListener('pointerdown', onPointerDown);
+      dialog.removeEventListener('pointerup', onPointerUp);
+    };
+  }, []);
 
   const handleSubmit = async () => {
     if (!raw.trim()) {
@@ -33,62 +70,77 @@ export function ParseModal({ open, onClose, onParse }: ParseModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm dark:bg-black/70">
-      <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <FileCode2 className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-            <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                SWIFT FIN 전문 가져오기 (Parse)
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
-                기존 MT 전문 원문을 붙여넣으면 자동으로 파싱해 입력 폼에 채워 넣습니다.
-              </p>
-            </div>
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onClose={onClose}
+      {...({ closedby: 'any' } as Record<string, unknown>)}
+      className="m-auto w-[min(42rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-900/60 backdrop:backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:backdrop:bg-black/70"
+    >
+      <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+        <div className="flex items-center gap-2.5">
+          <FileCode2 aria-hidden="true" className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+          <div>
+            <h1 id={titleId} className="text-base font-bold text-slate-900 dark:text-slate-100">
+              SWIFT FIN 전문 가져오기 (Parse)
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              기존 MT 전문 원문을 붙여넣으면 자동으로 파싱해 입력 폼에 채워 넣습니다.
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-          >
-            <X className="h-5 w-5" />
-          </button>
         </div>
-
-        <div className="space-y-3 p-6">
-          <textarea
-            value={raw}
-            onChange={(e) => setRaw(e.target.value)}
-            placeholder="{1:F01BANKDEFFAXXX0001000001}{2:I300CHASUS33XXXXN}{4:&#10;:15A:&#10;:20:FX123456&#10;...&#10;-}"
-            className="h-64 w-full rounded-xl border border-slate-300 bg-slate-50 p-4 font-mono text-sm leading-relaxed text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder-slate-600 dark:focus:ring-indigo-500/25"
-          />
-
-          {error && (
-            <div className="rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-500/40 dark:bg-rose-950/50 dark:text-rose-200">
-              {error}
-            </div>
-          )}
-        </div>
-
-        <div className="flex justify-end gap-2.5 border-t border-slate-200 bg-slate-50 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/90">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-transparent dark:text-slate-300 dark:hover:bg-slate-800"
-          >
-            취소
-          </button>
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={loading}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
-          >
-            {loading ? '파싱 중...' : '파싱 후 폼에 반영'}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="모달 닫기"
+          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200 dark:focus-visible:outline-indigo-400"
+        >
+          <X aria-hidden="true" className="h-5 w-5" />
+        </button>
       </div>
-    </div>
+
+      <div className="space-y-3 p-6">
+        <label htmlFor={textareaId} className="sr-only">
+          SWIFT FIN 전문 원문
+        </label>
+        <textarea
+          id={textareaId}
+          autoFocus
+          spellCheck={false}
+          autoCorrect="off"
+          value={raw}
+          onChange={(e) => setRaw(e.target.value)}
+          placeholder="{1:F01BANKDEFFAXXX0001000001}{2:I300CHASUS33XXXXN}{4:&#10;:15A:&#10;:20:FX123456&#10;...&#10;-}"
+          className="h-64 w-full rounded-xl border border-slate-300 bg-slate-50 p-4 font-mono text-sm leading-relaxed text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder-slate-600 dark:focus-visible:outline-indigo-400"
+        />
+
+        {error && (
+          <div
+            role="alert"
+            className="rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-500/40 dark:bg-rose-950/50 dark:text-rose-200"
+          >
+            {error}
+          </div>
+        )}
+      </div>
+
+      <div className="flex justify-end gap-2.5 border-t border-slate-200 bg-slate-50 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/90">
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-700 dark:bg-transparent dark:text-slate-300 dark:hover:bg-slate-800 dark:focus-visible:outline-indigo-400"
+        >
+          취소
+        </button>
+        <button
+          type="button"
+          onClick={handleSubmit}
+          disabled={loading}
+          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 dark:focus-visible:outline-indigo-400"
+        >
+          {loading ? '파싱 중...' : '파싱 후 폼에 반영'}
+        </button>
+      </div>
+    </dialog>
   );
 }

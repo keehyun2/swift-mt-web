@@ -3,12 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SWIFT MT Generator — MT300 FX Confirmation</title>
+    <meta name="color-scheme" content="light dark" />
+    <title>MT300 — SWIFT MT Studio</title>
     <script>
       (function () {
         try {
-          var theme = localStorage.getItem('swift-mt-theme') || 'light';
-          if (theme === 'dark') document.documentElement.classList.add('dark');
+          var theme = localStorage.getItem('swift-mt-theme');
+          if (theme === 'light' || theme === 'dark') {
+            var meta = document.querySelector('meta[name="color-scheme"]');
+            if (meta) meta.setAttribute('content', theme);
+          }
           var scale = localStorage.getItem('swift-mt-scale') || 'normal';
           document.documentElement.setAttribute('data-ui-scale', scale);
         } catch (e) {}

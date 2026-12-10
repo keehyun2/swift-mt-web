@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { FieldWrapper, inputClass, selectClass } from './FormPrimitives';
 
 type OrderingOption = 'A' | 'F' | 'K';
@@ -20,6 +21,7 @@ export function OrderingCustomerInput({
   container,
   onChangeContainer,
 }: CustomerPartyInputProps) {
+  const selectId = useId();
   const activeOption: OrderingOption | 'NONE' =
     (['50K', '50A', '50F'] as const).find((k) => container[k] !== undefined)?.slice(2) as
       | OrderingOption
@@ -64,10 +66,12 @@ export function OrderingCustomerInput({
       label={label}
       required={required}
       hint="Option A/F/K"
+      htmlFor={selectId}
     >
       <div className="space-y-2">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <select
+            id={selectId}
             className={activeOption === 'NONE' ? selectClass : `${selectClass} sm:!w-44 shrink-0`}
             value={activeOption}
             onChange={(e) => switchOption(e.target.value as OrderingOption | 'NONE')}
@@ -81,6 +85,9 @@ export function OrderingCustomerInput({
           {activeOption === 'A' && (
             <input
               className={inputClass}
+              aria-label={`${label} BIC`}
+              spellCheck={false}
+              autoCorrect="off"
               value={value?.bic ?? ''}
               onChange={(e) =>
                 updateValue({
@@ -95,6 +102,9 @@ export function OrderingCustomerInput({
           {activeOption === 'K' && (
             <input
               className={inputClass}
+              aria-label={`${label} Account`}
+              spellCheck={false}
+              autoCorrect="off"
               value={value?.account ?? ''}
               onChange={(e) =>
                 updateValue({
@@ -109,6 +119,9 @@ export function OrderingCustomerInput({
           {activeOption === 'F' && (
             <input
               className={inputClass}
+              aria-label={`${label} Party Identifier`}
+              spellCheck={false}
+              autoCorrect="off"
               value={value?.party_identifier ?? ''}
               onChange={(e) =>
                 updateValue({
@@ -124,6 +137,9 @@ export function OrderingCustomerInput({
         {activeOption === 'A' && (
           <input
             className={`${inputClass} text-sm`}
+            aria-label={`${label} Account / Party Identifier`}
+            spellCheck={false}
+            autoCorrect="off"
             value={value?.party_identifier ?? ''}
             onChange={(e) =>
               updateValue({
@@ -138,6 +154,9 @@ export function OrderingCustomerInput({
         {(activeOption === 'K' || activeOption === 'F') && (
           <textarea
             className={`${inputClass} min-h-[84px] text-sm`}
+            aria-label={`${label} Name and Address`}
+            spellCheck={false}
+            autoCorrect="off"
             value={Array.isArray(value?.name_and_address) ? value.name_and_address.join('\n') : ''}
             onChange={(e) =>
               updateValue({
@@ -166,6 +185,7 @@ export function BeneficiaryCustomerInput({
   container,
   onChangeContainer,
 }: CustomerPartyInputProps) {
+  const selectId = useId();
   const activeOption: BeneficiaryOption | 'NONE' =
     container['59'] !== undefined
       ? 'NO_OPT'
@@ -217,10 +237,12 @@ export function BeneficiaryCustomerInput({
       label={label}
       required={required}
       hint="59 / 59A / 59F"
+      htmlFor={selectId}
     >
       <div className="space-y-2">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <select
+            id={selectId}
             className={activeOption === 'NONE' ? selectClass : `${selectClass} sm:!w-44 shrink-0`}
             value={activeOption}
             onChange={(e) => switchOption(e.target.value as BeneficiaryOption | 'NONE')}
@@ -234,6 +256,9 @@ export function BeneficiaryCustomerInput({
           {activeOption === 'NO_OPT' && (
             <input
               className={inputClass}
+              aria-label={`${label} Account / IBAN`}
+              spellCheck={false}
+              autoCorrect="off"
               value={value?.account ?? ''}
               onChange={(e) =>
                 updateValue({
@@ -248,6 +273,9 @@ export function BeneficiaryCustomerInput({
           {activeOption === 'A' && (
             <input
               className={inputClass}
+              aria-label={`${label} BIC`}
+              spellCheck={false}
+              autoCorrect="off"
               value={value?.bic ?? ''}
               onChange={(e) =>
                 updateValue({
@@ -262,6 +290,9 @@ export function BeneficiaryCustomerInput({
           {activeOption === 'F' && (
             <input
               className={inputClass}
+              aria-label={`${label} Party Identifier`}
+              spellCheck={false}
+              autoCorrect="off"
               value={value?.party_identifier ?? ''}
               onChange={(e) =>
                 updateValue({
@@ -277,6 +308,9 @@ export function BeneficiaryCustomerInput({
         {activeOption === 'A' && (
           <input
             className={`${inputClass} text-sm`}
+            aria-label={`${label} Account / IBAN`}
+            spellCheck={false}
+            autoCorrect="off"
             value={value?.account ?? ''}
             onChange={(e) =>
               updateValue({
@@ -291,6 +325,9 @@ export function BeneficiaryCustomerInput({
         {(activeOption === 'NO_OPT' || activeOption === 'F') && (
           <textarea
             className={`${inputClass} min-h-[84px] text-sm`}
+            aria-label={`${label} Name and Address`}
+            spellCheck={false}
+            autoCorrect="off"
             value={Array.isArray(value?.name_and_address) ? value.name_and_address.join('\n') : ''}
             onChange={(e) =>
               updateValue({

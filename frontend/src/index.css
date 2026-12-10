@@ -1,15 +1,33 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark {
+  &:where(html:has(> head > meta[name="color-scheme"][content="dark"]) *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(html:has(> head > meta[name="color-scheme"][content="light dark"]) *) {
+      @slot;
+    }
+  }
+}
 
 @layer base {
-  html {
+  :root {
     font-size: 15px;
-    color-scheme: light;
+    color-scheme: light dark;
     scrollbar-gutter: stable;
-  }
+    accent-color: light-dark(#4f46e5, #818cf8);
+    --scrollbar-track: light-dark(#f1f5f9, #0f172a);
+    --scrollbar-thumb: light-dark(#64748b, #64748b);
+    --scrollbar-thumb-hover: light-dark(#475569, #94a3b8);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    scrollbar-width: thin;
 
-  html.dark {
-    color-scheme: dark;
+    &:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+    &:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
   }
 
   html[data-ui-scale="compact"] {
@@ -33,28 +51,36 @@
   }
 }
 
-/* Custom subtle scrollbars */
-::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
-}
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 5px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+dialog:modal {
+  overscroll-behavior: contain;
 }
 
-html.dark ::-webkit-scrollbar-track {
-  background: #0f172a;
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
-html.dark ::-webkit-scrollbar-thumb {
-  background: #334155;
-}
-html.dark ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+
+@supports not (scrollbar-color: auto) {
+  :root,
+  * {
+    scrollbar-width: auto;
+  }
+
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 5px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
 }

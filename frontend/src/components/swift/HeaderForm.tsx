@@ -70,6 +70,10 @@ export function HeaderForm({
           <div className="grid grid-cols-2 gap-2">
             <input
               className={inputClass}
+              inputMode="numeric"
+              aria-label="Session Number"
+              spellCheck={false}
+              autoCorrect="off"
               value={basicHeader.session_number}
               onChange={(e) =>
                 onChangeBasic({
@@ -82,6 +86,10 @@ export function HeaderForm({
             />
             <input
               className={inputClass}
+              inputMode="numeric"
+              aria-label="Sequence Number"
+              spellCheck={false}
+              autoCorrect="off"
               value={basicHeader.sequence_number}
               onChange={(e) =>
                 onChangeBasic({

@@ -53,6 +53,7 @@ interface FinPreviewPanelProps {
   validation: ValidationSummary | null;
   apiError: { message: string; fieldPath?: string } | null;
   loading: boolean;
+  formId?: string;
   onGenerate: () => void;
 }
 
@@ -62,6 +63,7 @@ export function FinPreviewPanel({
   validation,
   apiError,
   loading,
+  formId,
   onGenerate,
 }: FinPreviewPanelProps) {
   const [copied, setCopied] = useState(false);
@@ -98,26 +100,38 @@ export function FinPreviewPanel({
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onGenerate}
-              disabled={loading}
-              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-3 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500 disabled:opacity-50"
-            >
-              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-              전문 생성
-            </button>
+            {formId ? (
+              <button
+                type="submit"
+                form={formId}
+                disabled={loading}
+                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-3 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 dark:focus-visible:outline-indigo-400"
+              >
+                <RefreshCw aria-hidden="true" className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+                전문 생성
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onGenerate}
+                disabled={loading}
+                className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-indigo-600 px-3 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 dark:focus-visible:outline-indigo-400"
+              >
+                <RefreshCw aria-hidden="true" className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+                전문 생성
+              </button>
+            )}
             <button
               type="button"
               onClick={handleCopy}
               disabled={!fin}
-              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:focus-visible:outline-indigo-400"
               title="클립보드 복사"
             >
               {copied ? (
-                <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <Check aria-hidden="true" className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               ) : (
-                <Copy className="h-4 w-4" />
+                <Copy aria-hidden="true" className="h-4 w-4" />
               )}
               {copied ? '복사됨' : '복사'}
             </button>
@@ -125,17 +139,21 @@ export function FinPreviewPanel({
               type="button"
               onClick={handleDownload}
               disabled={!fin}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              aria-label=".mt 파일 다운로드"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:focus-visible:outline-indigo-400"
               title=".mt 파일 다운로드"
             >
-              <Download className="h-4 w-4" />
+              <Download aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
+          <span role="status" aria-live="polite" className="sr-only">
+            {copied ? 'FIN 전문이 클립보드에 복사되었습니다.' : ''}
+          </span>
         </div>
 
         <div className="p-5">
           {fin ? (
-            <pre className="max-h-[480px] overflow-auto rounded-lg border border-slate-200 bg-slate-900 p-4 font-mono text-sm leading-relaxed text-emerald-300 whitespace-pre-wrap break-all dark:border-slate-800 dark:bg-slate-950">
+            <pre className="[color-scheme:dark] max-h-[480px] overflow-auto rounded-lg border border-slate-200 bg-slate-900 p-4 font-mono text-sm leading-relaxed text-emerald-300 whitespace-pre-wrap break-all dark:border-slate-800 dark:bg-slate-950">
               {highlightFin(fin)}
             </pre>
           ) : (
@@ -148,9 +166,12 @@ export function FinPreviewPanel({
 
       {/* API / Schema Deserialization Error */}
       {apiError && (
-        <div className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-200">
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-200"
+        >
           <div className="flex items-start gap-2.5">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
+            <AlertTriangle aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
             <div className="space-y-1">
               <div className="font-bold text-rose-900 dark:text-rose-300">입력 형식 오류</div>
               {apiError.fieldPath && (
@@ -169,6 +190,8 @@ export function FinPreviewPanel({
       {/* SWIFT Network Validation Result */}
       {validation && (
         <div
+          role="status"
+          aria-live="polite"
           className={`rounded-xl border p-4 text-sm ${
             validation.is_valid
               ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-950/30 dark:text-emerald-200'
@@ -178,12 +201,12 @@ export function FinPreviewPanel({
           <div className="flex items-center gap-2 font-bold">
             {validation.is_valid ? (
               <>
-                <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                <CheckCircle2 aria-hidden="true" className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                 <span>SWIFT Network Validation 통과</span>
               </>
             ) : (
               <>
-                <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                <AlertTriangle aria-hidden="true" className="h-5 w-5 text-amber-600 dark:text-amber-400" />
                 <span>SWIFT 검증 오류 {validation.errors.length}건</span>
               </>
             )}

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { FieldWrapper, inputClass, selectClass } from './FormPrimitives';
 
 export type PartyOption = 'A' | 'B' | 'C' | 'D' | 'J';
@@ -27,6 +28,7 @@ export function PartyFieldInput({
   container,
   onChangeContainer,
 }: PartyFieldInputProps) {
+  const selectId = useId();
   const activeOption: PartyOption | 'NONE' =
     options.find((opt) => container[`${baseTag}${opt}`] !== undefined) ??
     (required ? options[0] : 'NONE');
@@ -74,10 +76,12 @@ export function PartyFieldInput({
       label={label}
       required={required}
       hint={`Option ${options.join('/')}`}
+      htmlFor={selectId}
     >
       <div className="space-y-2">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <select
+            id={selectId}
             className={
               activeOption === 'A' || activeOption === 'C'
                 ? `${selectClass} sm:!w-40 shrink-0`
@@ -97,6 +101,9 @@ export function PartyFieldInput({
           {activeOption === 'A' && (
             <input
               className={inputClass}
+              aria-label={`${label} BIC`}
+              spellCheck={false}
+              autoCorrect="off"
               value={value?.bic ?? ''}
               onChange={(e) =>
                 updateValue({
@@ -111,6 +118,9 @@ export function PartyFieldInput({
           {activeOption === 'C' && (
             <input
               className={inputClass}
+              aria-label={`${label} Party Identifier`}
+              spellCheck={false}
+              autoCorrect="off"
               value={value?.party_identifier ?? ''}
               onChange={(e) =>
                 updateValue({
@@ -126,6 +136,9 @@ export function PartyFieldInput({
         {(activeOption === 'A' || activeOption === 'D') && (
           <input
             className={`${inputClass} text-sm`}
+            aria-label={`${label} Account / Party ID`}
+            spellCheck={false}
+            autoCorrect="off"
             value={value?.party_identifier ?? ''}
             onChange={(e) => {
               const v = e.target.value.slice(0, 34);
@@ -140,6 +153,9 @@ export function PartyFieldInput({
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <input
               className={`${inputClass} text-sm`}
+              aria-label={`${label} Party Identifier`}
+              spellCheck={false}
+              autoCorrect="off"
               value={value?.party_identifier ?? ''}
               onChange={(e) =>
                 updateValue({
@@ -151,6 +167,9 @@ export function PartyFieldInput({
             />
             <input
               className={`${inputClass} text-sm`}
+              aria-label={`${label} Location`}
+              spellCheck={false}
+              autoCorrect="off"
               value={value?.location ?? ''}
               onChange={(e) =>
                 updateValue({
@@ -166,6 +185,9 @@ export function PartyFieldInput({
         {activeOption === 'D' && (
           <textarea
             className={`${inputClass} min-h-[84px] text-sm`}
+            aria-label={`${label} Name and Address`}
+            spellCheck={false}
+            autoCorrect="off"
             value={Array.isArray(value?.name_and_address) ? value.name_and_address.join('\n') : ''}
             onChange={(e) =>
               updateValue({
@@ -179,6 +201,9 @@ export function PartyFieldInput({
         {activeOption === 'J' && (
           <textarea
             className={`${inputClass} min-h-[76px] text-sm`}
+            aria-label={`${label} Party ID Lines`}
+            spellCheck={false}
+            autoCorrect="off"
             value={Array.isArray(value?.lines) ? value.lines.join('\n') : ''}
             onChange={(e) =>
               updateValue({
