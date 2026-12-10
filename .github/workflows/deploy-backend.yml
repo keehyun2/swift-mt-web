@@ -1,0 +1,148 @@
+name: backend-deploy
+
+# backend/ 가 main에 push되면 API 서버(Oracle 앱 서버)에 swift-mt-api를 자동 배포한다.
+# 프론트는 Vercel(GitHub 연동)이 담당. 수동 실행: Actions 탭에서 Run workflow.
+#
+# 흐름: cargo test → musl 정적 바이너리 빌드 → 번들을 서버로 → backend/deploy/remote-deploy.sh
+#   (새 바이너리를 임시 포트로 먼저 점검 → 통과해야 교체 → 재시작 후 점검 → 실패 시 자동 롤백)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy-backend.yml"
+  workflow_dispatch:
+    inputs:
+      swift_mt_message_ref:
+        description: "SwiftMTMessage 커밋·브랜치 (비워두면 SWIFT_MT_MESSAGE_REF)"
+        type: string
+        default: ""
+
+concurrency:
+  group: backend-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SERVER: ubuntu@152.70.95.176
+  SERVER_APP_DIR: /opt/swift-mt-api
+  # 서버 호스트 키. accept-new는 러너가 매번 빈 known_hosts로 시작해 사실상 검증이 없다.
+  SERVER_HOST_KEY: 152.70.95.176 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIESCSCCXEpsK3JZM+uoCFx17aajCM6UUBAZ3kgtUGNYI
+  DOCKER_IMAGE: rust:1-alpine
+  # 백엔드가 빌드에 쓰는 SwiftMTMessage 커밋. Cargo.toml의 path 의존성(../../SwiftMTMessage)은
+  # 로컬의 형제 디렉터리를 보므로, CI는 이 ref를 같은 위치에 체크아웃한다.
+  # ⚠️ 라이브러리를 바꾸면 여기도 새 커밋으로 올릴 것 — 그대로면 옛 라이브러리로 빌드된다.
+  SWIFT_MT_MESSAGE_REF: c78a63ba2f4e866ec09ce55a818f6824e0aa50a5
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # 체크아웃 위치 = 로컬 개발 환경과 같은 형제 구조 (<workspace>/{swift-mt-web,SwiftMTMessage})
+      - uses: actions/checkout@v7
+        with:
+          path: swift-mt-web
+          persist-credentials: false
+
+      - uses: actions/checkout@v7
+        with:
+          repository: keehyun2/SwiftMTMessage
+          ref: ${{ inputs.swift_mt_message_ref || env.SWIFT_MT_MESSAGE_REF }}
+          path: SwiftMTMessage
+          persist-credentials: false
+
+      - name: Build info
+        run: |
+          mkdir -p .ci
+          {
+            echo "swift-mt-web=${{ github.sha }}"
+            echo "SwiftMTMessage=$(git -C SwiftMTMessage rev-parse HEAD)"
+            echo "run=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo "built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } | tee .ci/BUILD_INFO
+
+      # rust:*-alpine 의 기본 타깃은 x86_64-unknown-linux-musl — 서버(우분투 20.04)와 러너의
+      # glibc 차이와 무관한 정적 바이너리가 나온다. 서버(메모리 952MB)에서 빌드하지 않고 러너에서.
+      # --locked: Cargo.lock 그대로. 컨테이너는 러너 uid로 돌려 산출물 소유자를 맞춘다.
+      - name: Test & build (musl static)
+        run: |
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp \
+            -e CARGO_HOME=/work/.ci/cargo-home \
+            -e CARGO_TARGET_DIR=/work/.ci/cargo-target \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -w /work/swift-mt-web/backend \
+            "$DOCKER_IMAGE" \
+            sh -ec 'cargo test --locked && cargo build --release --locked'
+
+      # 번들 = 서버 배포에 필요한 전부. 시나리오는 라이브러리 저장소의 test_scenarios/ 를
+      # 통째로 교체하므로 새 MT 의 시나리오도 따로 올릴 게 없다.
+      - name: Package
+        id: bundle
+        run: |
+          mkdir -p bundle/deploy bundle/test_scenarios
+          cp .ci/cargo-target/release/swift-mt-api bundle/swift-mt-api
+          cp -r SwiftMTMessage/test_scenarios/*/ bundle/test_scenarios/
+          cp swift-mt-web/backend/deploy/remote-deploy.sh swift-mt-web/backend/deploy/smoke_test.py bundle/deploy/
+          {
+            cat .ci/BUILD_INFO
+            echo "binary_sha256=$(sha256sum bundle/swift-mt-api | cut -d' ' -f1)"
+          } > bundle/BUILD_INFO
+          tar -C bundle -czf swift-mt-api-bundle.tgz .
+          echo "sha=$(sha256sum swift-mt-api-bundle.tgz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          cat bundle/BUILD_INFO
+
+      # 배포에 쓰인 번들 그대로 보관 — 실패 시 원인 분석·수동 롤백용
+      - uses: actions/upload-artifact@v7
+        with:
+          name: swift-mt-api-bundle
+          path: swift-mt-api-bundle.tgz
+          retention-days: 30
+
+      # 서버 측 스크립트(backend/deploy/remote-deploy.sh)가 점검·교체·재시작·롤백을 맡는다.
+      # 번들 sha 를 서버에서 다시 확인해 전송 중 손상본이 배포되지 않게 한다.
+      - name: Deploy
+        env:
+          KEY: ${{ secrets.SERVER_SSH_KEY }}
+          BUNDLE_SHA: ${{ steps.bundle.outputs.sha }}
+        run: |
+          install -m 600 /dev/stdin /tmp/deploy_key <<<"$KEY"
+          echo "$SERVER_HOST_KEY" > /tmp/deploy_known_hosts
+          SSH=(-i /tmp/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+               -o UserKnownHostsFile=/tmp/deploy_known_hosts -o ConnectTimeout=15
+               -o ServerAliveInterval=15 -o ServerAliveCountMax=4)
+          scp "${SSH[@]}" swift-mt-api-bundle.tgz "$SERVER:$SERVER_APP_DIR/.deploy-bundle.tgz"
+          # 경로와 sha 는 클라이언트 쪽에서 확장해 원격 bash 의 환경변수로 넘긴다
+          # shellcheck disable=SC2029
+          ssh "${SSH[@]}" "$SERVER" "APP_DIR='$SERVER_APP_DIR' BUNDLE_SHA='$BUNDLE_SHA' bash -s" <<'REMOTE'
+            set -euo pipefail
+            stage="$APP_DIR/.deploy"
+            bundle="$APP_DIR/.deploy-bundle.tgz"
+            echo "$BUNDLE_SHA  $bundle" | sha256sum -c -
+            rm -rf "$stage" && mkdir -p "$stage/src"
+            tar -xzf "$bundle" -C "$stage/src" && rm -f "$bundle"
+            rc=0
+            bash "$stage/src/deploy/remote-deploy.sh" "$stage/src" || rc=$?
+            rm -rf "$stage"
+            exit $rc
+          REMOTE
+
+      - name: Summary
+        if: success()
+        run: |
+          {
+            echo '### swift-mt-api 배포 완료'
+            echo
+            echo '```'
+            cat bundle/BUILD_INFO
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove deploy key
+        if: always()
+        run: rm -f /tmp/deploy_key /tmp/deploy_known_hosts
