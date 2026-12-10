@@ -1,9 +1,9 @@
 import { FieldWrapper, inputClass, selectClass } from './FormPrimitives';
 
-export type PartyOption = 'A' | 'D' | 'J';
+export type PartyOption = 'A' | 'B' | 'C' | 'D' | 'J';
 
 interface PartyFieldInputProps {
-  baseTag: string; // e.g. "82", "87", "57", "53", "56", "58", "88"
+  baseTag: string; // e.g. "82", "87", "52", "53", "54", "55", "56", "57", "58", "88"
   label: string;
   options: PartyOption[];
   required?: boolean;
@@ -12,8 +12,12 @@ interface PartyFieldInputProps {
 }
 
 /**
- * Reusable SWIFT Party field supporting Option A (BIC + optional party_identifier),
- * Option D (Name & Address), and Option J (Party Identification lines, e.g. /NOSI/NDFS).
+ * Reusable SWIFT Party field supporting:
+ * - Option A (BIC + optional party_identifier)
+ * - Option B (optional party_identifier + optional location)
+ * - Option C (party_identifier)
+ * - Option D (optional party_identifier + name_and_address)
+ * - Option J (Party Identification lines, e.g. /NOSI/NDFS)
  */
 export function PartyFieldInput({
   baseTag,
@@ -32,11 +36,15 @@ export function PartyFieldInput({
 
   const switchOption = (nextOpt: PartyOption | 'NONE') => {
     const next = { ...container };
-    for (const opt of ['A', 'D', 'J'] as PartyOption[]) {
+    for (const opt of ['A', 'B', 'C', 'D', 'J'] as PartyOption[]) {
       delete next[`${baseTag}${opt}`];
     }
     if (nextOpt === 'A') {
       next[`${baseTag}A`] = { bic: '' };
+    } else if (nextOpt === 'B') {
+      next[`${baseTag}B`] = {};
+    } else if (nextOpt === 'C') {
+      next[`${baseTag}C`] = { party_identifier: '' };
     } else if (nextOpt === 'D') {
       next[`${baseTag}D`] = { name_and_address: [''] };
     } else if (nextOpt === 'J') {
@@ -47,9 +55,16 @@ export function PartyFieldInput({
 
   const updateValue = (patch: Record<string, any>) => {
     if (!activeKey) return;
+    const nextVal: Record<string, any> = { ...(value ?? {}), ...patch };
+    if (activeOption === 'B') {
+      if (!nextVal.party_identifier) delete nextVal.party_identifier;
+      if (!nextVal.location) delete nextVal.location;
+    } else if (activeOption === 'A' || activeOption === 'D') {
+      if (!nextVal.party_identifier) delete nextVal.party_identifier;
+    }
     onChangeContainer({
       ...container,
-      [activeKey]: { ...(value ?? {}), ...patch },
+      [activeKey]: nextVal,
     });
   };
 
@@ -63,12 +78,14 @@ export function PartyFieldInput({
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <select
-            className={`${selectClass} !w-40 shrink-0`}
+            className={`${selectClass} !w-44 shrink-0`}
             value={activeOption}
             onChange={(e) => switchOption(e.target.value as PartyOption | 'NONE')}
           >
             {!required && <option value="NONE">미사용</option>}
             {options.includes('A') && <option value="A">Option A (BIC)</option>}
+            {options.includes('B') && <option value="B">Option B (Location)</option>}
+            {options.includes('C') && <option value="C">Option C (Party ID)</option>}
             {options.includes('D') && <option value="D">Option D (Name)</option>}
             {options.includes('J') && <option value="J">Option J (ID)</option>}
           </select>
@@ -86,21 +103,60 @@ export function PartyFieldInput({
               maxLength={11}
             />
           )}
+
+          {activeOption === 'C' && (
+            <input
+              className={inputClass}
+              value={value?.party_identifier ?? ''}
+              onChange={(e) =>
+                updateValue({
+                  party_identifier: e.target.value.slice(0, 34),
+                })
+              }
+              placeholder="Party Identifier (e.g. CH123456)"
+              maxLength={34}
+            />
+          )}
         </div>
 
-        {activeOption === 'A' && (
+        {(activeOption === 'A' || activeOption === 'D') && (
           <input
             className={`${inputClass} text-sm`}
             value={value?.party_identifier ?? ''}
             onChange={(e) => {
-              const v = e.target.value.trim();
-              const nextVal = { ...(value ?? {}) };
-              if (v) nextVal.party_identifier = v;
-              else delete nextVal.party_identifier;
-              onChangeContainer({ ...container, [`${baseTag}A`]: nextVal });
+              const v = e.target.value.slice(0, 34);
+              updateValue({ party_identifier: v || undefined });
             }}
-            placeholder="Optional Account / Party Identifier (e.g. /12345678)"
+            placeholder="Optional Account / Party Identifier (max 34 chars, without leading /)"
+            maxLength={34}
           />
+        )}
+
+        {activeOption === 'B' && (
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <input
+              className={`${inputClass} text-sm`}
+              value={value?.party_identifier ?? ''}
+              onChange={(e) =>
+                updateValue({
+                  party_identifier: e.target.value.slice(0, 34) || undefined,
+                })
+              }
+              placeholder="Optional Party Identifier (max 34 chars)"
+              maxLength={34}
+            />
+            <input
+              className={`${inputClass} text-sm`}
+              value={value?.location ?? ''}
+              onChange={(e) =>
+                updateValue({
+                  location: e.target.value.slice(0, 35) || undefined,
+                })
+              }
+              placeholder="Optional Location (max 35 chars)"
+              maxLength={35}
+            />
+          </div>
         )}
 
         {activeOption === 'D' && (
@@ -112,7 +168,7 @@ export function PartyFieldInput({
                 name_and_address: e.target.value.split('\n').slice(0, 4),
               })
             }
-            placeholder={'Name and Address (up to 4 lines, max 35 chars each)'}
+            placeholder="Name and Address (up to 4 lines, max 35 chars each)"
           />
         )}
 

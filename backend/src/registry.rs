@@ -6,8 +6,8 @@ use schemars::{JsonSchema, schema_for};
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 use swift_mt_message::{
-    MT300, ScenarioConfig, SwiftMessage, SwiftMessageBody, ValidationError,
-    generate_sample_with_config,
+    MT103, MT202, MT300, MT940, MT950, ScenarioConfig, SwiftMessage, SwiftMessageBody,
+    ValidationError, generate_sample_with_config,
 };
 
 use crate::dto::{
@@ -108,7 +108,9 @@ where
         scenario: Option<&str>,
         config: &ScenarioConfig,
     ) -> Result<SampleResponse, ApiError> {
-        let scenario_name = scenario.filter(|s| !s.trim().is_empty());
+        let scenario_name = scenario
+            .filter(|s| !s.trim().is_empty())
+            .or_else(|| self.spec.scenarios.first().map(|s| s.id.as_str()));
         let msg: SwiftMessage<T> =
             generate_sample_with_config(&self.spec.code, scenario_name, config).map_err(|e| {
                 ApiError::bad_request(
@@ -218,6 +220,73 @@ impl Default for MessageRegistry {
     fn default() -> Self {
         let mut registry = Self::new();
 
+        // Category 1: MT103 (Single Customer Credit Transfer)
+        registry.register(TypedMessageHandler::<MT103>::new(MessageSpec {
+            code: "MT103".to_string(),
+            number: "103".to_string(),
+            title: "Single Customer Credit Transfer".to_string(),
+            description: "Customer payment instruction from ordering customer to beneficiary customer via financial institutions.".to_string(),
+            category: "Category 1 — Customer Payments".to_string(),
+            scenarios: vec![
+                ScenarioInfo {
+                    id: "standard".to_string(),
+                    name: "Standard Credit Transfer".to_string(),
+                    description: "Standard single customer credit transfer".to_string(),
+                },
+                ScenarioInfo {
+                    id: "stp".to_string(),
+                    name: "STP Payment".to_string(),
+                    description: "Straight-through processing compliant payment".to_string(),
+                },
+                ScenarioInfo {
+                    id: "fx_conversion".to_string(),
+                    name: "FX Conversion".to_string(),
+                    description: "Payment with foreign exchange conversion".to_string(),
+                },
+                ScenarioInfo {
+                    id: "cover_payment".to_string(),
+                    name: "Cover Payment".to_string(),
+                    description: "Customer payment using cover method".to_string(),
+                },
+                ScenarioInfo {
+                    id: "minimal".to_string(),
+                    name: "Minimal MT103".to_string(),
+                    description: "Minimal payment with only required fields".to_string(),
+                },
+            ],
+        }));
+
+        // Category 2: MT202 (General Financial Institution Transfer)
+        registry.register(TypedMessageHandler::<MT202>::new(MessageSpec {
+            code: "MT202".to_string(),
+            number: "202".to_string(),
+            title: "General Financial Institution Transfer".to_string(),
+            description: "Bank-to-bank transfer supporting both direct FI transfers and MT202 COV cover payments.".to_string(),
+            category: "Category 2 — Financial Institution Transfers".to_string(),
+            scenarios: vec![
+                ScenarioInfo {
+                    id: "standard".to_string(),
+                    name: "Standard FI Transfer".to_string(),
+                    description: "Standard FI to FI transfer".to_string(),
+                },
+                ScenarioInfo {
+                    id: "cbpr_cov_standard".to_string(),
+                    name: "MT202 COV (Cover Payment)".to_string(),
+                    description: "CBPR+ standard COV payment with Sequence B".to_string(),
+                },
+                ScenarioInfo {
+                    id: "cbpr_serial_payment".to_string(),
+                    name: "Serial Payment".to_string(),
+                    description: "CBPR+ serial FI payment".to_string(),
+                },
+                ScenarioInfo {
+                    id: "return".to_string(),
+                    name: "Return Payment".to_string(),
+                    description: "Return payment between institutions".to_string(),
+                },
+            ],
+        }));
+
         // Phase 1: MT300 (Foreign Exchange Confirmation)
         // To add MT103, MT202, MT940 etc. later, simply register another TypedMessageHandler here.
         registry.register(TypedMessageHandler::<MT300>::new(MessageSpec {
@@ -246,6 +315,63 @@ impl Default for MessageRegistry {
                     id: "split_settlement".to_string(),
                     name: "Split Settlement".to_string(),
                     description: "Includes Sequence D split settlement legs (17U=Y, 16A)".to_string(),
+                },
+            ],
+        }));
+
+        // Category 9: MT940 (Customer Statement Message)
+        registry.register(TypedMessageHandler::<MT940>::new(MessageSpec {
+            code: "MT940".to_string(),
+            number: "940".to_string(),
+            title: "Customer Statement Message".to_string(),
+            description: "Provides detailed account statement entries and opening/closing balances for a specified period.".to_string(),
+            category: "Category 9 — Cash Management & Customer Status".to_string(),
+            scenarios: vec![
+                ScenarioInfo {
+                    id: "daily_account_statement".to_string(),
+                    name: "Daily Account Statement".to_string(),
+                    description: "Standard daily customer statement with wire, check, interest, and fee entries".to_string(),
+                },
+                ScenarioInfo {
+                    id: "interim_statement_intraday".to_string(),
+                    name: "Interim Intraday Statement".to_string(),
+                    description: "Intraday interim customer statement".to_string(),
+                },
+                ScenarioInfo {
+                    id: "year_end_statement".to_string(),
+                    name: "Year-End Statement".to_string(),
+                    description: "Year-end account statement with closing balances".to_string(),
+                },
+                ScenarioInfo {
+                    id: "repeated_sequence_issues".to_string(),
+                    name: "Repeated Sequence".to_string(),
+                    description: "Statement with repeated transaction sequence entries".to_string(),
+                },
+            ],
+        }));
+
+        // Category 9: MT950 (Statement Message)
+        registry.register(TypedMessageHandler::<MT950>::new(MessageSpec {
+            code: "MT950".to_string(),
+            number: "950".to_string(),
+            title: "Statement Message".to_string(),
+            description: "Detailed account statement for financial institution (nostro/vostro) accounts.".to_string(),
+            category: "Category 9 — Cash Management & Customer Status".to_string(),
+            scenarios: vec![
+                ScenarioInfo {
+                    id: "simplified_statement".to_string(),
+                    name: "Simplified Statement".to_string(),
+                    description: "Simplified financial institution statement message".to_string(),
+                },
+                ScenarioInfo {
+                    id: "correspondent_banking".to_string(),
+                    name: "Correspondent Banking".to_string(),
+                    description: "Correspondent banking nostro/vostro statement".to_string(),
+                },
+                ScenarioInfo {
+                    id: "high_volume_batch".to_string(),
+                    name: "High Volume Batch".to_string(),
+                    description: "High volume batch statement message".to_string(),
                 },
             ],
         }));

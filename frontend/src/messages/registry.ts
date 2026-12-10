@@ -1,7 +1,15 @@
 import type React from 'react';
-import type { SwiftMessagePayload } from '../types/swift';
+import type { ScenarioInfo, SwiftMessagePayload } from '../types/swift';
+import { createDefaultMt103Payload } from './mt103/defaults';
+import { Mt103Form } from './mt103/Mt103Form';
+import { createDefaultMt202Payload } from './mt202/defaults';
+import { Mt202Form } from './mt202/Mt202Form';
 import { createDefaultMt300Payload } from './mt300/defaults';
 import { Mt300Form } from './mt300/Mt300Form';
+import { createDefaultMt940Payload } from './mt940/defaults';
+import { Mt940Form } from './mt940/Mt940Form';
+import { createDefaultMt950Payload } from './mt950/defaults';
+import { Mt950Form } from './mt950/Mt950Form';
 
 export interface MessageFormProps {
   fields: Record<string, any>;
@@ -13,22 +21,90 @@ export interface RegisteredMessageUI {
   label: string;
   category: string;
   description: string;
+  defaultScenario: string;
+  fallbackScenarios: ScenarioInfo[];
   createDefaultPayload: () => SwiftMessagePayload;
   FormComponent: React.ComponentType<MessageFormProps>;
 }
 
 /**
  * Frontend Message Registry.
- * To add MT103, MT202, MT940 etc. in the future, register a new entry here
- * with its default payload builder and form component.
+ * Registered in sorted MT code order matching backend BTreeMap order.
  */
 export const MESSAGE_UI_REGISTRY: Record<string, RegisteredMessageUI> = {
+  MT103: {
+    code: 'MT103',
+    label: 'MT103 — Customer Credit Transfer',
+    category: 'Category 1 · Customer Payments',
+    description: '단일 고객 해외송금 전문 (STP, FX Conversion, Cover Payment)',
+    defaultScenario: 'standard',
+    fallbackScenarios: [
+      { id: 'standard', name: 'Standard Credit Transfer', description: '' },
+      { id: 'stp', name: 'STP Payment', description: '' },
+      { id: 'fx_conversion', name: 'FX Conversion', description: '' },
+      { id: 'cover_payment', name: 'Cover Payment', description: '' },
+      { id: 'minimal', name: 'Minimal MT103', description: '' },
+    ],
+    createDefaultPayload: createDefaultMt103Payload,
+    FormComponent: Mt103Form,
+  },
+  MT202: {
+    code: 'MT202',
+    label: 'MT202 — FI Transfer & COV',
+    category: 'Category 2 · Financial Institution Transfers',
+    description: '금융기관 간 자금이체 및 MT202 COV 커버 결제 (Sequence A + Sequence B)',
+    defaultScenario: 'standard',
+    fallbackScenarios: [
+      { id: 'standard', name: 'Standard FI Transfer', description: '' },
+      { id: 'cbpr_cov_standard', name: 'MT202 COV (Cover Payment)', description: '' },
+      { id: 'cbpr_serial_payment', name: 'Serial Payment', description: '' },
+      { id: 'return', name: 'Return Payment', description: '' },
+    ],
+    createDefaultPayload: createDefaultMt202Payload,
+    FormComponent: Mt202Form,
+  },
   MT300: {
     code: 'MT300',
     label: 'MT300 — FX Confirmation',
     category: 'Category 3 · Treasury Markets',
     description: '외환거래 확인서 (Spot, Forward, Swap, NDF, Split Settlement)',
+    defaultScenario: 'standard',
+    fallbackScenarios: [
+      { id: 'standard', name: 'Standard FX Deal', description: '' },
+      { id: 'broker', name: 'Brokered FX Deal', description: '' },
+      { id: 'ndf_open', name: 'NDF Opening Confirmation', description: '' },
+      { id: 'split_settlement', name: 'Split Settlement', description: '' },
+    ],
     createDefaultPayload: createDefaultMt300Payload,
     FormComponent: Mt300Form,
+  },
+  MT940: {
+    code: 'MT940',
+    label: 'MT940 — Customer Statement',
+    category: 'Category 9 · Cash Management & Customer Status',
+    description: '고객 계좌 거래내역서 (개시/마감 잔액, 거래내역 :61:/:86:, 가용잔액 :64:/:65:)',
+    defaultScenario: 'daily_account_statement',
+    fallbackScenarios: [
+      { id: 'daily_account_statement', name: 'Daily Account Statement', description: '' },
+      { id: 'interim_statement_intraday', name: 'Interim Intraday Statement', description: '' },
+      { id: 'year_end_statement', name: 'Year-End Statement', description: '' },
+      { id: 'repeated_sequence_issues', name: 'Repeated Sequence', description: '' },
+    ],
+    createDefaultPayload: createDefaultMt940Payload,
+    FormComponent: Mt940Form,
+  },
+  MT950: {
+    code: 'MT950',
+    label: 'MT950 — Statement Message',
+    category: 'Category 9 · Cash Management & Customer Status',
+    description: '금융기관 계좌 거래내역서 (Nostro/Vostro, 60F/60M, 61 반복, 62F/62M, 64)',
+    defaultScenario: 'simplified_statement',
+    fallbackScenarios: [
+      { id: 'simplified_statement', name: 'Simplified Statement', description: '' },
+      { id: 'correspondent_banking', name: 'Correspondent Banking', description: '' },
+      { id: 'high_volume_batch', name: 'High Volume Batch', description: '' },
+    ],
+    createDefaultPayload: createDefaultMt950Payload,
+    FormComponent: Mt950Form,
   },
 };

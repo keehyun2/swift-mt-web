@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FileCode2, Layers, Moon, Sparkles, Sun, Terminal } from 'lucide-react';
 import { ApiRequestError, swiftApi } from './api/client';
 import { FinPreviewPanel } from './components/swift/FinPreviewPanel';
@@ -48,6 +48,7 @@ export default function App() {
   const [apiError, setApiError] = useState<{ message: string; fieldPath?: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [parseOpen, setParseOpen] = useState(false);
+  const skipNextAutoSampleRef = useRef(false);
 
   const activeUI = MESSAGE_UI_REGISTRY[selectedCode] ?? MESSAGE_UI_REGISTRY.MT300;
   const activeSpec = specs.find((s) => s.code === selectedCode);
@@ -83,9 +84,13 @@ export default function App() {
       });
   }, []);
 
-  // Load initial standard sample on mount
+  // Load initial default sample when switching message type (unless populated via FIN parse)
   useEffect(() => {
-    handleLoadSample('standard');
+    if (skipNextAutoSampleRef.current) {
+      skipNextAutoSampleRef.current = false;
+      return;
+    }
+    handleLoadSample(activeUI.defaultScenario);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCode]);
 
@@ -137,7 +142,10 @@ export default function App() {
         `현재 UI는 ${res.code} 편집을 아직 지원하지 않습니다. (지원: ${Object.keys(MESSAGE_UI_REGISTRY).join(', ')})`,
       );
     }
-    setSelectedCode(res.code);
+    if (res.code !== selectedCode) {
+      skipNextAutoSampleRef.current = true;
+      setSelectedCode(res.code);
+    }
     setPayload(res.data);
     setValidation(res.validation);
     // Re-generate normalized FIN preview
@@ -273,14 +281,7 @@ export default function App() {
               <Sparkles className="h-4 w-4 text-amber-500 dark:text-amber-400" />
               시나리오 프리셋:
             </span>
-            {(
-              activeSpec?.scenarios ?? [
-                { id: 'standard', name: 'Standard FX', description: '' },
-                { id: 'broker', name: 'Brokered FX', description: '' },
-                { id: 'ndf_open', name: 'NDF Open', description: '' },
-                { id: 'split_settlement', name: 'Split Settlement', description: '' },
-              ]
-            ).map((sc) => (
+            {(activeSpec?.scenarios ?? activeUI.fallbackScenarios).map((sc) => (
               <button
                 key={sc.id}
                 type="button"

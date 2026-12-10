@@ -1,0 +1,719 @@
+import { Plus, Trash2 } from 'lucide-react';
+import {
+  BeneficiaryCustomerInput,
+  OrderingCustomerInput,
+} from '../../components/swift/CustomerPartyInput';
+import {
+  FieldWrapper,
+  inputClass,
+  SectionCard,
+  selectClass,
+} from '../../components/swift/FormPrimitives';
+import { PartyFieldInput } from '../../components/swift/PartyFieldInput';
+
+interface Mt103FormProps {
+  fields: Record<string, any>;
+  onChangeFields: (next: Record<string, any>) => void;
+}
+
+const BANK_OP_CODES = ['CRED', 'CRTS', 'SPAY', 'SPRI', 'SSTD'];
+const INSTRUCTION_CODE_PRESETS = [
+  'CHQB',
+  'CORT',
+  'HOLD',
+  'INTC',
+  'PHOB',
+  'PHOI',
+  'PHON',
+  'REPA',
+  'SDVA',
+  'TELB',
+  'TELE',
+  'TELI',
+];
+
+export function Mt103Form({ fields, onChangeFields }: Mt103FormProps) {
+  const setField = (key: string, value: any) => {
+    const next = { ...fields };
+    if (value === undefined || value === null || value === '') {
+      delete next[key];
+    } else {
+      next[key] = value;
+    }
+    onChangeFields(next);
+  };
+
+  const f32A = fields['32A'] ?? {
+    value_date: new Date().toISOString().slice(0, 10),
+    currency: 'USD',
+    amount: 0,
+  };
+  const f33B = fields['33B'];
+  const f71G = fields['71G'];
+  const f13C: any[] = Array.isArray(fields['13C']) ? fields['13C'] : [];
+  const f23E: any[] = Array.isArray(fields['23E']) ? fields['23E'] : [];
+  const f71F: any[] = Array.isArray(fields['71F']) ? fields['71F'] : [];
+
+  const hasRouting = Boolean(
+    fields['51A'] ||
+      fields['52A'] ||
+      fields['52D'] ||
+      fields['53A'] ||
+      fields['53B'] ||
+      fields['53D'] ||
+      fields['54A'] ||
+      fields['54B'] ||
+      fields['54D'] ||
+      fields['55A'] ||
+      fields['55B'] ||
+      fields['55D'] ||
+      fields['56A'] ||
+      fields['56C'] ||
+      fields['56D'] ||
+      fields['57A'] ||
+      fields['57B'] ||
+      fields['57C'] ||
+      fields['57D'],
+  );
+
+  const hasFxOrCharges = Boolean(f33B || fields['36'] || f71F.length > 0 || f71G);
+  const hasInstructions = Boolean(
+    f13C.length > 0 ||
+      f23E.length > 0 ||
+      fields['26T'] ||
+      fields['70'] ||
+      fields['72'] ||
+      fields['77B'] ||
+      fields['77T'],
+  );
+
+  return (
+    <div className="space-y-4">
+      {/* Section 1: Core Transfer Details */}
+      <SectionCard
+        title="기본 송금 정보 — Core Payment Details"
+        subtitle="송금 참조번호, 은행 처리코드, 결제 금액/통화 및 수수료 부담 방식"
+        badge="필수"
+        defaultOpen={true}
+      >
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <FieldWrapper tag="20" label="Sender's Reference" required hint="max 16x">
+            <input
+              className={inputClass}
+              value={fields['20']?.reference ?? ''}
+              onChange={(e) => setField('20', { reference: e.target.value.slice(0, 16) })}
+              placeholder="PAY20261210001"
+              maxLength={16}
+            />
+          </FieldWrapper>
+
+          <FieldWrapper tag="23B" label="Bank Operation Code" required hint="4!c">
+            <select
+              className={selectClass}
+              value={fields['23B']?.instruction_code ?? 'CRED'}
+              onChange={(e) => setField('23B', { instruction_code: e.target.value })}
+            >
+              {BANK_OP_CODES.map((code) => (
+                <option key={code} value={code}>
+                  {code}
+                </option>
+              ))}
+            </select>
+          </FieldWrapper>
+
+          <FieldWrapper tag="71A" label="Details of Charges" required hint="SHA / OUR / BEN">
+            <select
+              className={selectClass}
+              value={fields['71A']?.code ?? 'SHA'}
+              onChange={(e) => setField('71A', { code: e.target.value })}
+            >
+              <option value="SHA">SHA — Shared (수수료 분담)</option>
+              <option value="OUR">OUR — Ordering Customer (송금인 부담)</option>
+              <option value="BEN">BEN — Beneficiary (수취인 부담)</option>
+            </select>
+          </FieldWrapper>
+
+          <FieldWrapper tag="32A" label="Value Date" required hint="YYYY-MM-DD">
+            <input
+              type="date"
+              className={inputClass}
+              value={f32A.value_date ?? ''}
+              onChange={(e) => setField('32A', { ...f32A, value_date: e.target.value })}
+            />
+          </FieldWrapper>
+
+          <FieldWrapper tag="32A" label="Settlement Currency" required hint="ISO 4217 (3!a)">
+            <input
+              className={inputClass}
+              value={f32A.currency ?? ''}
+              onChange={(e) =>
+                setField('32A', {
+                  ...f32A,
+                  currency: e.target.value.toUpperCase().slice(0, 3),
+                })
+              }
+              placeholder="USD"
+              maxLength={3}
+            />
+          </FieldWrapper>
+
+          <FieldWrapper tag="32A" label="Interbank Settled Amount" required hint="15d">
+            <input
+              type="number"
+              step="any"
+              min="0"
+              className={inputClass}
+              value={f32A.amount ?? 0}
+              onChange={(e) => setField('32A', { ...f32A, amount: Number(e.target.value) })}
+              placeholder="10000.00"
+            />
+          </FieldWrapper>
+        </div>
+      </SectionCard>
+
+      {/* Section 2: Ordering & Beneficiary Customers */}
+      <SectionCard
+        title="송금인 및 수취인 — Ordering & Beneficiary Customer"
+        subtitle="송금 의뢰 고객(:50a:) 및 최종 수취 고객(:59a:)"
+        badge="필수"
+        defaultOpen={true}
+      >
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <OrderingCustomerInput
+            required
+            container={fields}
+            onChangeContainer={onChangeFields}
+          />
+          <BeneficiaryCustomerInput
+            required
+            container={fields}
+            onChangeContainer={onChangeFields}
+          />
+        </div>
+      </SectionCard>
+
+      {/* Section 3: Financial Institution Routing */}
+      <SectionCard
+        title="금융기관 라우팅 — Correspondent & Intermediary Banks"
+        subtitle="지시기관(:51A:), 송금은행(:52a:), 예치은행(:53a:/:54a:/:55a:), 중계은행(:56a:), 수취은행(:57a:)"
+        badge="선택"
+        defaultOpen={hasRouting}
+      >
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <FieldWrapper tag="51A" label="Sending Institution" hint="선택 · BIC">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <input
+                className={inputClass}
+                value={fields['51A']?.bic ?? ''}
+                onChange={(e) => {
+                  const bic = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 11);
+                  if (!bic && !fields['51A']?.party_identifier) {
+                    setField('51A', undefined);
+                  } else {
+                    setField('51A', { ...(fields['51A'] ?? {}), bic });
+                  }
+                }}
+                placeholder="BIC (8 or 11 chars)"
+                maxLength={11}
+              />
+              <input
+                className={inputClass}
+                value={fields['51A']?.party_identifier ?? ''}
+                onChange={(e) => {
+                  const party_identifier = e.target.value.slice(0, 34);
+                  const currentBic = fields['51A']?.bic ?? '';
+                  if (!party_identifier && !currentBic) {
+                    setField('51A', undefined);
+                  } else {
+                    const nextVal: Record<string, any> = { bic: currentBic };
+                    if (party_identifier) nextVal.party_identifier = party_identifier;
+                    setField('51A', nextVal);
+                  }
+                }}
+                placeholder="Optional Party ID"
+                maxLength={34}
+              />
+            </div>
+          </FieldWrapper>
+
+          <PartyFieldInput
+            baseTag="52"
+            label="Ordering Institution (송금은행)"
+            options={['A', 'D']}
+            container={fields}
+            onChangeContainer={onChangeFields}
+          />
+
+          <PartyFieldInput
+            baseTag="53"
+            label="Sender's Correspondent (송금은행 예치점)"
+            options={['A', 'B', 'D']}
+            container={fields}
+            onChangeContainer={onChangeFields}
+          />
+
+          <PartyFieldInput
+            baseTag="54"
+            label="Receiver's Correspondent (수신은행 예치점)"
+            options={['A', 'B', 'D']}
+            container={fields}
+            onChangeContainer={onChangeFields}
+          />
+
+          <PartyFieldInput
+            baseTag="55"
+            label="Third Reimbursement Institution"
+            options={['A', 'B', 'D']}
+            container={fields}
+            onChangeContainer={onChangeFields}
+          />
+
+          <PartyFieldInput
+            baseTag="56"
+            label="Intermediary Institution (중계은행)"
+            options={['A', 'C', 'D']}
+            container={fields}
+            onChangeContainer={onChangeFields}
+          />
+
+          <div className="lg:col-span-2">
+            <PartyFieldInput
+              baseTag="57"
+              label="Account With Institution (수취은행)"
+              options={['A', 'B', 'C', 'D']}
+              container={fields}
+              onChangeContainer={onChangeFields}
+            />
+          </div>
+        </div>
+      </SectionCard>
+
+      {/* Section 4: Instructed Amount, FX Rate & Charges */}
+      <SectionCard
+        title="환전 및 수수료 상세 — Instructed Amount, FX Rate & Charges"
+        subtitle="지시금액(:33B:), 환율(:36:), 송신측/수신측 수수료(:71F:/:71G:)"
+        badge="선택"
+        defaultOpen={hasFxOrCharges}
+      >
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <FieldWrapper tag="33B" label="Instructed Currency" hint="선택 · 3!a">
+              <input
+                className={inputClass}
+                value={f33B?.currency ?? ''}
+                onChange={(e) => {
+                  const currency = e.target.value.toUpperCase().slice(0, 3);
+                  if (!currency && !f33B?.amount) setField('33B', undefined);
+                  else setField('33B', { currency, amount: f33B?.amount ?? 0 });
+                }}
+                placeholder="EUR"
+                maxLength={3}
+              />
+            </FieldWrapper>
+
+            <FieldWrapper tag="33B" label="Instructed Amount" hint="선택 · 15d">
+              <input
+                type="number"
+                step="any"
+                min="0"
+                className={inputClass}
+                value={f33B?.amount ?? ''}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  if (raw === '' && !f33B?.currency) setField('33B', undefined);
+                  else
+                    setField('33B', {
+                      currency: f33B?.currency ?? f32A.currency ?? 'USD',
+                      amount: Number(raw || 0),
+                    });
+                }}
+                placeholder="10000.00"
+              />
+            </FieldWrapper>
+
+            <FieldWrapper tag="36" label="Exchange Rate" hint="선택 · 12d">
+              <input
+                type="number"
+                step="any"
+                min="0"
+                className={inputClass}
+                value={fields['36']?.rate ?? ''}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  setField('36', raw === '' ? undefined : { rate: Number(raw) });
+                }}
+                placeholder="1.0850"
+              />
+            </FieldWrapper>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <FieldWrapper tag="71G" label="Receiver's Charges Currency" hint="선택 · 3!a">
+              <input
+                className={inputClass}
+                value={f71G?.currency ?? ''}
+                onChange={(e) => {
+                  const currency = e.target.value.toUpperCase().slice(0, 3);
+                  if (!currency && !f71G?.amount) setField('71G', undefined);
+                  else setField('71G', { currency, amount: f71G?.amount ?? 0 });
+                }}
+                placeholder="USD"
+                maxLength={3}
+              />
+            </FieldWrapper>
+
+            <FieldWrapper tag="71G" label="Receiver's Charges Amount" hint="선택 · 15d">
+              <input
+                type="number"
+                step="any"
+                min="0"
+                className={inputClass}
+                value={f71G?.amount ?? ''}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  if (raw === '' && !f71G?.currency) setField('71G', undefined);
+                  else
+                    setField('71G', {
+                      currency: f71G?.currency ?? f32A.currency ?? 'USD',
+                      amount: Number(raw || 0),
+                    });
+                }}
+                placeholder="25.00"
+              />
+            </FieldWrapper>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                Sender's Charges (:71F:, 반복 가능)
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setField('71F', [
+                    ...f71F,
+                    { currency: f32A.currency ?? 'USD', amount: 0 },
+                  ])
+                }
+                className="inline-flex items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                :71F: 추가
+              </button>
+            </div>
+
+            {f71F.map((item, idx) => (
+              <div key={idx} className="grid grid-cols-1 gap-3 sm:grid-cols-5">
+                <input
+                  className={`${inputClass} sm:col-span-2`}
+                  value={item.currency ?? ''}
+                  onChange={(e) => {
+                    const next = f71F.map((c, i) =>
+                      i === idx
+                        ? { ...c, currency: e.target.value.toUpperCase().slice(0, 3) }
+                        : c,
+                    );
+                    setField('71F', next);
+                  }}
+                  placeholder="USD"
+                  maxLength={3}
+                />
+                <input
+                  type="number"
+                  step="any"
+                  min="0"
+                  className={`${inputClass} sm:col-span-2`}
+                  value={item.amount ?? 0}
+                  onChange={(e) => {
+                    const next = f71F.map((c, i) =>
+                      i === idx ? { ...c, amount: Number(e.target.value) } : c,
+                    );
+                    setField('71F', next);
+                  }}
+                  placeholder="15.00"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = f71F.filter((_, i) => i !== idx);
+                    setField('71F', next.length > 0 ? next : undefined);
+                  }}
+                  className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-900 dark:text-rose-400"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  삭제
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </SectionCard>
+
+      {/* Section 5: Remittance, Instructions & Regulatory */}
+      <SectionCard
+        title="지시·적요·규제 정보 — Remittance, Instructions & Regulatory"
+        subtitle="시간지시(:13C:), 지시코드(:23E:), 거래유형(:26T:), 송금적요(:70:), 은행간정보(:72:), 규제보고(:77B:/:77T:)"
+        badge="선택"
+        defaultOpen={hasInstructions}
+      >
+        <div className="space-y-5">
+          <datalist id="mt103-23e-codes">
+            {INSTRUCTION_CODE_PRESETS.map((code) => (
+              <option key={code} value={code} />
+            ))}
+          </datalist>
+
+          {/* :13C: Time Indication */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                Time Indication (:13C:, 반복 가능)
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setField('13C', [
+                    ...f13C,
+                    { code: 'SNDTIME', time: '0900', sign: '+', offset: '0900' },
+                  ])
+                }
+                className="inline-flex items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                :13C: 추가
+              </button>
+            </div>
+            {f13C.map((item, idx) => (
+              <div key={idx} className="grid grid-cols-1 gap-2.5 sm:grid-cols-5">
+                <input
+                  className={inputClass}
+                  value={item.code ?? ''}
+                  onChange={(e) => {
+                    const next = f13C.map((c, i) =>
+                      i === idx
+                        ? { ...c, code: e.target.value.toUpperCase().slice(0, 8) }
+                        : c,
+                    );
+                    setField('13C', next);
+                  }}
+                  placeholder="SNDTIME"
+                  maxLength={8}
+                />
+                <input
+                  className={inputClass}
+                  value={item.time ?? ''}
+                  onChange={(e) => {
+                    const next = f13C.map((c, i) =>
+                      i === idx
+                        ? { ...c, time: e.target.value.replace(/\D/g, '').slice(0, 4) }
+                        : c,
+                    );
+                    setField('13C', next);
+                  }}
+                  placeholder="HHMM (예: 0930)"
+                  maxLength={4}
+                />
+                <select
+                  className={selectClass}
+                  value={item.sign ?? '+'}
+                  onChange={(e) => {
+                    const next = f13C.map((c, i) =>
+                      i === idx ? { ...c, sign: e.target.value } : c,
+                    );
+                    setField('13C', next);
+                  }}
+                >
+                  <option value="+">+ (UTC+)</option>
+                  <option value="-">- (UTC-)</option>
+                </select>
+                <input
+                  className={inputClass}
+                  value={item.offset ?? ''}
+                  onChange={(e) => {
+                    const next = f13C.map((c, i) =>
+                      i === idx
+                        ? { ...c, offset: e.target.value.replace(/\D/g, '').slice(0, 4) }
+                        : c,
+                    );
+                    setField('13C', next);
+                  }}
+                  placeholder="HHMM (예: 0900)"
+                  maxLength={4}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = f13C.filter((_, i) => i !== idx);
+                    setField('13C', next.length > 0 ? next : undefined);
+                  }}
+                  className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-900 dark:text-rose-400"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  삭제
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {/* :23E: Instruction Code */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                Instruction Code (:23E:, 반복 가능)
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setField('23E', [...f23E, { instruction_code: 'SDVA' }])
+                }
+                className="inline-flex items-center gap-1 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/70 dark:border-indigo-500/40 dark:bg-indigo-500/10 dark:text-indigo-300"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                :23E: 추가
+              </button>
+            </div>
+            {f23E.map((item, idx) => (
+              <div key={idx} className="grid grid-cols-1 gap-2.5 sm:grid-cols-5">
+                <input
+                  list="mt103-23e-codes"
+                  className={inputClass}
+                  value={item.instruction_code ?? ''}
+                  onChange={(e) => {
+                    const next = f23E.map((c, i) =>
+                      i === idx
+                        ? {
+                            ...c,
+                            instruction_code: e.target.value.toUpperCase().slice(0, 4),
+                          }
+                        : c,
+                    );
+                    setField('23E', next);
+                  }}
+                  placeholder="SDVA"
+                  maxLength={4}
+                />
+                <input
+                  className={`${inputClass} sm:col-span-3`}
+                  value={item.additional_info ?? ''}
+                  onChange={(e) => {
+                    const val = e.target.value.slice(0, 35);
+                    const next = f23E.map((c, i) => {
+                      if (i !== idx) return c;
+                      const updated = { ...c };
+                      if (val) updated.additional_info = val;
+                      else delete updated.additional_info;
+                      return updated;
+                    });
+                    setField('23E', next);
+                  }}
+                  placeholder="Optional Additional Info (max 35x)"
+                  maxLength={35}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = f23E.filter((_, i) => i !== idx);
+                    setField('23E', next.length > 0 ? next : undefined);
+                  }}
+                  className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-900 dark:text-rose-400"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  삭제
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <FieldWrapper tag="26T" label="Transaction Type Code" hint="선택 · 3!c">
+              <input
+                className={inputClass}
+                value={fields['26T']?.type_code ?? ''}
+                onChange={(e) => {
+                  const v = e.target.value.toUpperCase().slice(0, 3);
+                  setField('26T', v ? { type_code: v } : undefined);
+                }}
+                placeholder="S01"
+                maxLength={3}
+              />
+            </FieldWrapper>
+
+            <FieldWrapper tag="77T" label="Envelope Contents" hint="선택 · max 9000z">
+              <input
+                className={inputClass}
+                value={fields['77T']?.envelope_content ?? ''}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setField('77T', v ? { envelope_content: v } : undefined);
+                }}
+                placeholder="/REF/ENVELOPE-DATA"
+              />
+            </FieldWrapper>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <FieldWrapper tag="70" label="Remittance Information" hint="선택 · 최대 4줄 × 35자">
+              <textarea
+                rows={4}
+                className={inputClass}
+                value={Array.isArray(fields['70']?.narrative) ? fields['70'].narrative.join('\n') : ''}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  if (!raw.trim()) setField('70', undefined);
+                  else
+                    setField('70', {
+                      narrative: raw.split('\n').slice(0, 4).map((l) => l.slice(0, 35)),
+                    });
+                }}
+                placeholder={'INVOICE PAYMENT\nREF INV-2026-001'}
+              />
+            </FieldWrapper>
+
+            <FieldWrapper tag="72" label="Sender to Receiver Info" hint="선택 · 최대 6줄 × 35자">
+              <textarea
+                rows={4}
+                className={inputClass}
+                value={
+                  Array.isArray(fields['72']?.information)
+                    ? fields['72'].information.join('\n')
+                    : ''
+                }
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  if (!raw.trim()) setField('72', undefined);
+                  else
+                    setField('72', {
+                      information: raw.split('\n').slice(0, 6).map((l) => l.slice(0, 35)),
+                    });
+                }}
+                placeholder={'/INS/URGENT WIRE\n/ACC/SETTLEMENT'}
+              />
+            </FieldWrapper>
+
+            <FieldWrapper tag="77B" label="Regulatory Reporting" hint="선택 · 최대 3줄 × 35자">
+              <textarea
+                rows={4}
+                className={inputClass}
+                value={
+                  Array.isArray(fields['77B']?.narrative)
+                    ? fields['77B'].narrative.join('\n')
+                    : ''
+                }
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  if (!raw.trim()) setField('77B', undefined);
+                  else
+                    setField('77B', {
+                      narrative: raw.split('\n').slice(0, 3).map((l) => l.slice(0, 35)),
+                    });
+                }}
+                placeholder={'/ORDERRES/DE//FRANKFURT\n/BENEFRES/US//NEW YORK'}
+              />
+            </FieldWrapper>
+          </div>
+        </div>
+      </SectionCard>
+    </div>
+  );
+}

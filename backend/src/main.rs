@@ -144,13 +144,18 @@ mod tests {
         assert_eq!(resp.status(), StatusCode::OK);
         let json = body_json(resp).await;
         assert_eq!(json["status"], "ok");
-        assert!(
-            json["supported_messages"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(|v| v == "MT300")
-        );
+        let supported: Vec<&str> = json["supported_messages"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|v| v.as_str())
+            .collect();
+        for expected in ["MT103", "MT202", "MT300", "MT940", "MT950"] {
+            assert!(
+                supported.contains(&expected),
+                "missing {expected} in supported_messages: {supported:?}"
+            );
+        }
 
         let resp = app
             .oneshot(
@@ -162,7 +167,16 @@ mod tests {
             .unwrap();
         assert_eq!(resp.status(), StatusCode::OK);
         let json = body_json(resp).await;
-        assert_eq!(json["messages"][0]["code"], "MT300");
+        let listed_codes: Vec<&str> = json["messages"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|m| m["code"].as_str())
+            .collect();
+        assert_eq!(
+            listed_codes,
+            vec!["MT103", "MT202", "MT300", "MT940", "MT950"]
+        );
     }
 
     #[tokio::test]
@@ -228,6 +242,315 @@ mod tests {
         let resp = app
             .oneshot(
                 Request::get("/api/v1/messages/mt300/schema")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let schema = body_json(resp).await;
+        assert!(schema.get("definitions").is_some());
+    }
+
+    #[tokio::test]
+    async fn test_mt940_sample_generate_and_parse_roundtrip() {
+        let app = test_app();
+
+        for scenario in [
+            "daily_account_statement",
+            "interim_statement_intraday",
+            "year_end_statement",
+            "repeated_sequence_issues",
+        ] {
+            // 1. Get sample
+            let resp = app
+                .clone()
+                .oneshot(
+                    Request::get(format!("/api/v1/messages/MT940/sample?scenario={scenario}"))
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(resp.status(), StatusCode::OK, "scenario={scenario}");
+            let sample_json = body_json(resp).await;
+            let data = sample_json["data"].clone();
+            let fin = sample_json["fin"].as_str().unwrap().to_string();
+            assert!(fin.contains(":60F:"), "scenario={scenario}");
+            assert!(fin.contains(":62F:"), "scenario={scenario}");
+
+            // 2. Generate from sample data
+            let resp = app
+                .clone()
+                .oneshot(
+                    Request::post("/api/v1/messages/MT940/generate")
+                        .header("content-type", "application/json")
+                        .body(Body::from(serde_json::to_vec(&data).unwrap()))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(resp.status(), StatusCode::OK, "generate scenario={scenario}");
+            let gen_json = body_json(resp).await;
+            let gen_fin = gen_json["fin"].as_str().unwrap();
+            assert_eq!(gen_fin, fin, "scenario={scenario}");
+
+            // 3. Parse generated FIN back into JSON
+            let resp = app
+                .clone()
+                .oneshot(
+                    Request::post("/api/v1/messages/parse")
+                        .header("content-type", "application/json")
+                        .body(Body::from(
+                            serde_json::to_vec(&serde_json::json!({ "raw": gen_fin })).unwrap(),
+                        ))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(resp.status(), StatusCode::OK, "parse scenario={scenario}");
+            let parsed_json = body_json(resp).await;
+            assert_eq!(parsed_json["code"], "MT940");
+            assert!(parsed_json["data"]["fields"]["20"]["reference"].is_string());
+        }
+    }
+
+    #[tokio::test]
+    async fn test_mt940_schema_endpoint() {
+        let app = test_app();
+        let resp = app
+            .oneshot(
+                Request::get("/api/v1/messages/mt940/schema")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let schema = body_json(resp).await;
+        assert!(schema.get("definitions").is_some());
+    }
+
+    #[tokio::test]
+    async fn test_mt103_sample_generate_and_parse_roundtrip() {
+        let app = test_app();
+
+        for scenario in [
+            "standard",
+            "stp",
+            "fx_conversion",
+            "cover_payment",
+            "minimal",
+        ] {
+            let resp = app
+                .clone()
+                .oneshot(
+                    Request::get(format!("/api/v1/messages/MT103/sample?scenario={scenario}"))
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(resp.status(), StatusCode::OK, "scenario={scenario}");
+            let sample_json = body_json(resp).await;
+            let data = sample_json["data"].clone();
+            let fin = sample_json["fin"].as_str().unwrap().to_string();
+            assert!(fin.contains(":23B:"), "scenario={scenario}");
+            assert!(fin.contains(":32A:"), "scenario={scenario}");
+            assert!(fin.contains(":71A:"), "scenario={scenario}");
+
+            let resp = app
+                .clone()
+                .oneshot(
+                    Request::post("/api/v1/messages/MT103/generate")
+                        .header("content-type", "application/json")
+                        .body(Body::from(serde_json::to_vec(&data).unwrap()))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(resp.status(), StatusCode::OK, "generate scenario={scenario}");
+            let gen_json = body_json(resp).await;
+            let gen_fin = gen_json["fin"].as_str().unwrap();
+            assert_eq!(gen_fin, fin, "scenario={scenario}");
+
+            let resp = app
+                .clone()
+                .oneshot(
+                    Request::post("/api/v1/messages/parse")
+                        .header("content-type", "application/json")
+                        .body(Body::from(
+                            serde_json::to_vec(&serde_json::json!({ "raw": gen_fin })).unwrap(),
+                        ))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(resp.status(), StatusCode::OK, "parse scenario={scenario}");
+            let parsed_json = body_json(resp).await;
+            assert_eq!(parsed_json["code"], "MT103");
+            assert!(parsed_json["data"]["fields"]["20"]["reference"].is_string());
+        }
+    }
+
+    #[tokio::test]
+    async fn test_mt103_schema_endpoint() {
+        let app = test_app();
+        let resp = app
+            .oneshot(
+                Request::get("/api/v1/messages/mt103/schema")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let schema = body_json(resp).await;
+        assert!(schema.get("definitions").is_some());
+    }
+
+    #[tokio::test]
+    async fn test_mt202_sample_generate_and_parse_roundtrip() {
+        let app = test_app();
+
+        for scenario in [
+            "standard",
+            "cbpr_cov_standard",
+            "cbpr_serial_payment",
+            "return",
+        ] {
+            let resp = app
+                .clone()
+                .oneshot(
+                    Request::get(format!("/api/v1/messages/MT202/sample?scenario={scenario}"))
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(resp.status(), StatusCode::OK, "scenario={scenario}");
+            let sample_json = body_json(resp).await;
+            let data = sample_json["data"].clone();
+            let fin = sample_json["fin"].as_str().unwrap().to_string();
+            assert!(fin.contains(":21:"), "scenario={scenario}");
+            assert!(fin.contains(":32A:"), "scenario={scenario}");
+
+            let resp = app
+                .clone()
+                .oneshot(
+                    Request::post("/api/v1/messages/MT202/generate")
+                        .header("content-type", "application/json")
+                        .body(Body::from(serde_json::to_vec(&data).unwrap()))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(resp.status(), StatusCode::OK, "generate scenario={scenario}");
+            let gen_json = body_json(resp).await;
+            let gen_fin = gen_json["fin"].as_str().unwrap();
+            assert_eq!(gen_fin, fin, "scenario={scenario}");
+
+            let resp = app
+                .clone()
+                .oneshot(
+                    Request::post("/api/v1/messages/parse")
+                        .header("content-type", "application/json")
+                        .body(Body::from(
+                            serde_json::to_vec(&serde_json::json!({ "raw": gen_fin })).unwrap(),
+                        ))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(resp.status(), StatusCode::OK, "parse scenario={scenario}");
+            let parsed_json = body_json(resp).await;
+            assert_eq!(parsed_json["code"], "MT202");
+            assert!(parsed_json["data"]["fields"]["20"]["reference"].is_string());
+        }
+    }
+
+    #[tokio::test]
+    async fn test_mt202_schema_endpoint() {
+        let app = test_app();
+        let resp = app
+            .oneshot(
+                Request::get("/api/v1/messages/mt202/schema")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let schema = body_json(resp).await;
+        assert!(schema.get("definitions").is_some());
+    }
+
+    #[tokio::test]
+    async fn test_mt950_sample_generate_and_parse_roundtrip() {
+        let app = test_app();
+
+        for scenario in [
+            "simplified_statement",
+            "correspondent_banking",
+            "high_volume_batch",
+        ] {
+            let resp = app
+                .clone()
+                .oneshot(
+                    Request::get(format!("/api/v1/messages/MT950/sample?scenario={scenario}"))
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(resp.status(), StatusCode::OK, "scenario={scenario}");
+            let sample_json = body_json(resp).await;
+            let data = sample_json["data"].clone();
+            let fin = sample_json["fin"].as_str().unwrap().to_string();
+            assert!(fin.contains(":28C:"), "scenario={scenario}");
+            assert!(fin.contains(":60"), "scenario={scenario}");
+            assert!(fin.contains(":62"), "scenario={scenario}");
+
+            let resp = app
+                .clone()
+                .oneshot(
+                    Request::post("/api/v1/messages/MT950/generate")
+                        .header("content-type", "application/json")
+                        .body(Body::from(serde_json::to_vec(&data).unwrap()))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(resp.status(), StatusCode::OK, "generate scenario={scenario}");
+            let gen_json = body_json(resp).await;
+            let gen_fin = gen_json["fin"].as_str().unwrap();
+            assert_eq!(gen_fin, fin, "scenario={scenario}");
+
+            let resp = app
+                .clone()
+                .oneshot(
+                    Request::post("/api/v1/messages/parse")
+                        .header("content-type", "application/json")
+                        .body(Body::from(
+                            serde_json::to_vec(&serde_json::json!({ "raw": gen_fin })).unwrap(),
+                        ))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(resp.status(), StatusCode::OK, "parse scenario={scenario}");
+            let parsed_json = body_json(resp).await;
+            assert_eq!(parsed_json["code"], "MT950");
+            assert!(parsed_json["data"]["fields"]["20"]["reference"].is_string());
+        }
+    }
+
+    #[tokio::test]
+    async fn test_mt950_schema_endpoint() {
+        let app = test_app();
+        let resp = app
+            .oneshot(
+                Request::get("/api/v1/messages/mt950/schema")
                     .body(Body::empty())
                     .unwrap(),
             )
