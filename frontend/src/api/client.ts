@@ -51,34 +51,47 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const swiftApi = {
-  listMessages: async (): Promise<MessageSpec[]> => {
-    const res = await request<{ messages: MessageSpec[] }>('/api/v1/messages');
+  listMessages: async (signal?: AbortSignal): Promise<MessageSpec[]> => {
+    const res = await request<{ messages: MessageSpec[] }>('/api/v1/messages', { signal });
     return res.messages;
   },
 
-  getSample: (mt: string, scenario?: string): Promise<SampleResponse> => {
+  getSample: (mt: string, scenario?: string, signal?: AbortSignal): Promise<SampleResponse> => {
     const qs = scenario ? `?scenario=${encodeURIComponent(scenario)}` : '';
-    return request<SampleResponse>(`/api/v1/messages/${encodeURIComponent(mt)}/sample${qs}`);
+    return request<SampleResponse>(`/api/v1/messages/${encodeURIComponent(mt)}/sample${qs}`, {
+      signal,
+    });
   },
 
-  generate: (mt: string, payload: SwiftMessagePayload): Promise<GenerateResponse> => {
+  generate: (
+    mt: string,
+    payload: SwiftMessagePayload,
+    signal?: AbortSignal,
+  ): Promise<GenerateResponse> => {
     return request<GenerateResponse>(`/api/v1/messages/${encodeURIComponent(mt)}/generate`, {
       method: 'POST',
       body: JSON.stringify(payload),
+      signal,
     });
   },
 
-  validate: (mt: string, payload: SwiftMessagePayload): Promise<ValidateResponse> => {
+  validate: (
+    mt: string,
+    payload: SwiftMessagePayload,
+    signal?: AbortSignal,
+  ): Promise<ValidateResponse> => {
     return request<ValidateResponse>(`/api/v1/messages/${encodeURIComponent(mt)}/validate`, {
       method: 'POST',
       body: JSON.stringify(payload),
+      signal,
     });
   },
 
-  parse: (raw: string): Promise<ParseResponse> => {
+  parse: (raw: string, signal?: AbortSignal): Promise<ParseResponse> => {
     return request<ParseResponse>('/api/v1/messages/parse', {
       method: 'POST',
       body: JSON.stringify({ raw }),
+      signal,
     });
   },
 };

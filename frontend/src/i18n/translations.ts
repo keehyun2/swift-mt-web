@@ -34,6 +34,19 @@ export interface Translations {
   };
   headerForm: {
     subtitle: string;
+    userHeaderTitle: string;
+    userHeaderSubtitle: string;
+    uetrLabel: string;
+    uetrHint: string;
+    generateUuid: string;
+    generateUuidTitle: string;
+    validationFlagLabel: string;
+    validationFlagHint: string;
+    validationFlagCustom: string;
+    murLabel: string;
+    murHint: string;
+    bankingPriorityLabel: string;
+    bankingPriorityHint: string;
   };
   preview: {
     subtitle: (code: string) => string;
@@ -43,11 +56,20 @@ export interface Translations {
     copied: string;
     copiedAnnouncement: string;
     downloadTitle: string;
+    downloadJsonTitle: string;
     emptyState: string;
     inputErrorTitle: string;
     errorPath: (path: string) => string;
     validationPassed: string;
     validationErrors: (count: number) => string;
+    warnings: (count: number) => string;
+    jumpToField: (tag: string) => string;
+    tabFin: string;
+    tabJson: string;
+    modified: string;
+    modifiedTitle: string;
+    autoPreview: string;
+    autoPreviewTitle: string;
   };
   parseModal: {
     title: string;
@@ -102,6 +124,19 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     },
     headerForm: {
       subtitle: '발신/수신 기관 BIC 및 FIN 라우팅 헤더',
+      userHeaderTitle: '사용자 헤더 (블록 3)',
+      userHeaderSubtitle: 'UETR · 검증 플래그 · MUR 등 선택적 서비스 태그',
+      uetrLabel: 'UETR (고유 거래 참조)',
+      uetrHint: 'UUID v4 (gpi 태그 121)',
+      generateUuid: 'UUID 생성',
+      generateUuidTitle: 'UUID v4 자동 생성',
+      validationFlagLabel: '검증 플래그',
+      validationFlagHint: 'STP / COV / REMIT / RFDD 또는 직접 입력 (8c)',
+      validationFlagCustom: '직접 입력',
+      murLabel: '메시지 사용자 참조 (MUR)',
+      murHint: '최대 16x',
+      bankingPriorityLabel: '은행 우선순위',
+      bankingPriorityHint: '4!x',
     },
     preview: {
       subtitle: (code) => `생성된 ${code} 전문 원문`,
@@ -111,11 +146,20 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       copied: '복사됨',
       copiedAnnouncement: 'FIN 전문이 클립보드에 복사되었습니다.',
       downloadTitle: '.mt 파일 다운로드',
+      downloadJsonTitle: '.json 파일 다운로드',
       emptyState: '상단 [전문 생성] 또는 시나리오 프리셋을 선택해 전문을 생성하세요.',
       inputErrorTitle: '입력 형식 오류',
       errorPath: (path) => `경로: ${path}`,
       validationPassed: 'SWIFT Network Validation 통과',
       validationErrors: (count) => `SWIFT 검증 오류 ${count}건`,
+      warnings: (count) => `경고 ${count}건`,
+      jumpToField: (tag) => `:${tag}: 필드로 이동`,
+      tabFin: 'FIN',
+      tabJson: 'JSON',
+      modified: '수정됨',
+      modifiedTitle: 'FIN 미리보기와 동기화되지 않았습니다. [전문 생성]을 눌러 갱신하세요.',
+      autoPreview: '자동 미리보기',
+      autoPreviewTitle: '폼 수정 시 약 0.5초 후 자동으로 전문을 생성합니다.',
     },
     parseModal: {
       title: 'SWIFT FIN 전문 가져오기 (Parse)',
@@ -168,6 +212,19 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     },
     headerForm: {
       subtitle: 'Sender/Receiver BIC and FIN routing headers',
+      userHeaderTitle: 'User Header (Block 3)',
+      userHeaderSubtitle: 'Optional service tags — UETR, validation flag, MUR, banking priority',
+      uetrLabel: 'UETR',
+      uetrHint: 'UUID v4 (gpi tag 121)',
+      generateUuid: 'Generate UUID',
+      generateUuidTitle: 'Generate a new UUID v4',
+      validationFlagLabel: 'Validation Flag',
+      validationFlagHint: 'STP / COV / REMIT / RFDD or custom (8c)',
+      validationFlagCustom: 'Custom',
+      murLabel: 'Message User Reference (MUR)',
+      murHint: 'max 16x',
+      bankingPriorityLabel: 'Banking Priority',
+      bankingPriorityHint: '4!x',
     },
     preview: {
       subtitle: (code) => `Generated ${code} FIN message`,
@@ -177,12 +234,21 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       copied: 'Copied',
       copiedAnnouncement: 'FIN message copied to clipboard.',
       downloadTitle: 'Download .mt file',
+      downloadJsonTitle: 'Download .json file',
       emptyState: 'Click [Generate] above or select a scenario preset to generate a message.',
       inputErrorTitle: 'Input Format Error',
       errorPath: (path) => `Path: ${path}`,
       validationPassed: 'SWIFT Network Validation Passed',
       validationErrors: (count) =>
         `${count} SWIFT Validation ${count === 1 ? 'Error' : 'Errors'}`,
+      warnings: (count) => `${count} ${count === 1 ? 'Warning' : 'Warnings'}`,
+      jumpToField: (tag) => `Jump to field :${tag}:`,
+      tabFin: 'FIN',
+      tabJson: 'JSON',
+      modified: 'Modified',
+      modifiedTitle: 'Out of sync with the FIN preview. Click Generate to refresh.',
+      autoPreview: 'Auto-preview',
+      autoPreviewTitle: 'Automatically regenerate the message about 0.5s after form changes.',
     },
     parseModal: {
       title: 'Import SWIFT FIN Message (Parse)',
@@ -235,6 +301,19 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     },
     headerForm: {
       subtitle: '发报/收报行 BIC 及 FIN 路由报头',
+      userHeaderTitle: '用户报头（块 3）',
+      userHeaderSubtitle: '可选服务标签——UETR、验证标志、MUR、银行优先级',
+      uetrLabel: 'UETR（端到端交易参考号）',
+      uetrHint: 'UUID v4（gpi 标签 121）',
+      generateUuid: '生成 UUID',
+      generateUuidTitle: '自动生成新的 UUID v4',
+      validationFlagLabel: '验证标志',
+      validationFlagHint: 'STP / COV / REMIT / RFDD 或自定义（8c）',
+      validationFlagCustom: '自定义',
+      murLabel: '消息用户参考号（MUR）',
+      murHint: '最多 16x',
+      bankingPriorityLabel: '银行优先级',
+      bankingPriorityHint: '4!x',
     },
     preview: {
       subtitle: (code) => `生成的 ${code} 报文原文`,
@@ -244,11 +323,20 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       copied: '已复制',
       copiedAnnouncement: 'FIN 报文已复制到剪贴板。',
       downloadTitle: '下载 .mt 文件',
+      downloadJsonTitle: '下载 .json 文件',
       emptyState: '请点击上方 [生成报文] 或选择场景预设来生成报文。',
       inputErrorTitle: '输入格式错误',
       errorPath: (path) => `路径：${path}`,
       validationPassed: 'SWIFT 网络校验通过',
       validationErrors: (count) => `${count} 个 SWIFT 校验错误`,
+      warnings: (count) => `${count} 个警告`,
+      jumpToField: (tag) => `跳转到字段 :${tag}:`,
+      tabFin: 'FIN',
+      tabJson: 'JSON',
+      modified: '已修改',
+      modifiedTitle: '与 FIN 预览不同步，请点击 [生成报文] 刷新。',
+      autoPreview: '自动预览',
+      autoPreviewTitle: '表单变更约 0.5 秒后自动重新生成报文。',
     },
     parseModal: {
       title: '导入 SWIFT FIN 报文（解析）',
@@ -301,6 +389,19 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     },
     headerForm: {
       subtitle: 'BIC ngân hàng gửi/nhận và tiêu đề định tuyến FIN',
+      userHeaderTitle: 'Tiêu đề người dùng (Khối 3)',
+      userHeaderSubtitle: 'Thẻ dịch vụ tùy chọn — UETR, cờ kiểm tra, MUR, mức ưu tiên ngân hàng',
+      uetrLabel: 'UETR (tham chiếu giao dịch duy nhất)',
+      uetrHint: 'UUID v4 (thẻ gpi 121)',
+      generateUuid: 'Tạo UUID',
+      generateUuidTitle: 'Tạo UUID v4 mới',
+      validationFlagLabel: 'Cờ kiểm tra',
+      validationFlagHint: 'STP / COV / REMIT / RFDD hoặc tùy chỉnh (8c)',
+      validationFlagCustom: 'Tùy chỉnh',
+      murLabel: 'Tham chiếu người dùng tin (MUR)',
+      murHint: 'tối đa 16x',
+      bankingPriorityLabel: 'Mức ưu tiên ngân hàng',
+      bankingPriorityHint: '4!x',
     },
     preview: {
       subtitle: (code) => `Nội dung điện ${code} đã tạo`,
@@ -310,11 +411,20 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       copied: 'Đã sao chép',
       copiedAnnouncement: 'Điện FIN đã được sao chép vào clipboard.',
       downloadTitle: 'Tải tệp .mt',
+      downloadJsonTitle: 'Tải tệp .json',
       emptyState: 'Nhấp [Tạo điện] ở trên hoặc chọn kịch bản mẫu để tạo điện.',
       inputErrorTitle: 'Lỗi định dạng dữ liệu nhập',
       errorPath: (path) => `Đường dẫn: ${path}`,
       validationPassed: 'Đạt kiểm tra mạng SWIFT',
       validationErrors: (count) => `${count} lỗi kiểm tra SWIFT`,
+      warnings: (count) => `${count} cảnh báo`,
+      jumpToField: (tag) => `Chuyển đến trường :${tag}:`,
+      tabFin: 'FIN',
+      tabJson: 'JSON',
+      modified: 'Đã sửa đổi',
+      modifiedTitle: 'Chưa đồng bộ với bản xem trước FIN. Nhấp [Tạo điện] để làm mới.',
+      autoPreview: 'Tự động xem trước',
+      autoPreviewTitle: 'Tự động tạo lại điện khoảng 0,5 giây sau khi biểu mẫu thay đổi.',
     },
     parseModal: {
       title: 'Nhập điện SWIFT FIN (Phân tích)',

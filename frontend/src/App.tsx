@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FileCode2, Layers, Moon, Sparkles, Sun, Terminal } from 'lucide-react';
 import { ApiRequestError, swiftApi } from './api/client';
 import { FinPreviewPanel } from './components/swift/FinPreviewPanel';
@@ -42,6 +42,57 @@ function readStoredScale(): UiScale {
   }
 }
 
+function readStoredAutoPreview(): boolean {
+  try {
+    return localStorage.getItem('swift-mt-autopreview') === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function readMtCodeFromUrl(): string {
+  try {
+    const mt = new URLSearchParams(window.location.search).get('mt');
+    if (mt) {
+      const code = mt.trim().toUpperCase();
+      if (MESSAGE_UI_REGISTRY[code]) return code;
+    }
+  } catch {
+    // ignore URL parsing errors
+  }
+  return 'MT300';
+}
+
+function readScenarioFromUrl(code: string): string | undefined {
+  try {
+    const scenario = new URLSearchParams(window.location.search).get('scenario');
+    if (scenario && MESSAGE_UI_REGISTRY[code]?.fallbackScenarios.some((sc) => sc.id === scenario)) {
+      return scenario;
+    }
+  } catch {
+    // ignore URL parsing errors
+  }
+  return undefined;
+}
+
+function syncUrl(code: string, scenario?: string) {
+  try {
+    const params = new URLSearchParams();
+    params.set('mt', code);
+    if (scenario) params.set('scenario', scenario);
+    const search = `?${params.toString()}`;
+    if (window.location.search !== search) {
+      window.history.pushState(null, '', `${window.location.pathname}${search}`);
+    }
+  } catch {
+    // ignore history errors
+  }
+}
+
+function isAbortError(err: unknown): boolean {
+  return err instanceof Error && err.name === 'AbortError';
+}
+
 export default function App() {
   const { lang, setLang, t } = useI18n();
   const [themeOverride, setThemeOverride] = useState<ThemeMode | null>(readStoredTheme);
@@ -54,17 +105,37 @@ export default function App() {
 
   const [uiScale, setUiScale] = useState<UiScale>(readStoredScale);
 
+  const initialRoute = useMemo(() => {
+    const code = readMtCodeFromUrl();
+    return {
+      code,
+      scenario: readScenarioFromUrl(code) ?? MESSAGE_UI_REGISTRY[code].defaultScenario,
+    };
+  }, []);
+
   const [specs, setSpecs] = useState<MessageSpec[]>([]);
-  const [selectedCode, setSelectedCode] = useState<string>('MT300');
+  const [selectedCode, setSelectedCode] = useState<string>(initialRoute.code);
   const [payload, setPayload] = useState<SwiftMessagePayload>(() =>
-    MESSAGE_UI_REGISTRY.MT300.createDefaultPayload(),
+    MESSAGE_UI_REGISTRY[initialRoute.code].createDefaultPayload(),
   );
+  const [normalized, setNormalized] = useState<SwiftMessagePayload | null>(null);
   const [fin, setFin] = useState<string>('');
   const [validation, setValidation] = useState<ValidationSummary | null>(null);
   const [apiError, setApiError] = useState<{ message: string; fieldPath?: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [parseOpen, setParseOpen] = useState(false);
+  const [autoPreview, setAutoPreview] = useState<boolean>(readStoredAutoPreview);
   const skipNextAutoSampleRef = useRef(false);
+  const pendingScenarioRef = useRef<string | null>(initialRoute.scenario);
+
+  // Dirty tracking: dirtyTick increments on every form edit; syncTick catches up
+  // when a FIN is generated/sampled/parsed from that state.
+  const dirtyRef = useRef(0);
+  const [dirtyTick, setDirtyTick] = useState(0);
+  const [syncTick, setSyncTick] = useState(0);
+  const isDirty = dirtyTick !== syncTick;
+
+  const previewAbortRef = useRef<AbortController | null>(null);
 
   const activeUI = MESSAGE_UI_REGISTRY[selectedCode] ?? MESSAGE_UI_REGISTRY.MT300;
   const activeSpec = specs.find((s) => s.code === selectedCode);
@@ -99,6 +170,14 @@ export default function App() {
       // ignore storage errors
     }
   }, [uiScale]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('swift-mt-autopreview', autoPreview ? 'true' : 'false');
+    } catch {
+      // ignore storage errors
+    }
+  }, [autoPreview]);
 
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
@@ -150,25 +229,28 @@ export default function App() {
       });
   }, []);
 
-  // Load initial default sample when switching message type (unless populated via FIN parse)
-  useEffect(() => {
-    if (skipNextAutoSampleRef.current) {
-      skipNextAutoSampleRef.current = false;
-      return;
-    }
-    handleLoadSample(activeUI.defaultScenario);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedCode]);
+  const updatePayload = (updater: (prev: SwiftMessagePayload) => SwiftMessagePayload) => {
+    dirtyRef.current += 1;
+    setDirtyTick(dirtyRef.current);
+    setPayload(updater);
+  };
 
-  const handleLoadSample = async (scenarioId: string) => {
+  const handleLoadSample = async (code: string, scenarioId: string) => {
+    previewAbortRef.current?.abort();
+    const controller = new AbortController();
+    previewAbortRef.current = controller;
     setLoading(true);
     setApiError(null);
     try {
-      const res = await swiftApi.getSample(selectedCode, scenarioId);
+      const res = await swiftApi.getSample(code, scenarioId, controller.signal);
+      if (controller.signal.aborted) return;
       setPayload(res.data);
+      setNormalized(res.data);
       setFin(res.fin);
       setValidation(res.validation);
+      setSyncTick(dirtyRef.current);
     } catch (err) {
+      if (isAbortError(err)) return;
       if (err instanceof ApiRequestError) {
         setApiError({ message: err.message, fieldPath: err.fieldPath });
       } else {
@@ -177,18 +259,42 @@ export default function App() {
         });
       }
     } finally {
-      setLoading(false);
+      if (previewAbortRef.current === controller) {
+        setLoading(false);
+      }
     }
   };
 
+  // Load the default (or URL-requested) sample when switching message type
+  // (unless populated via FIN parse)
+  useEffect(() => {
+    if (skipNextAutoSampleRef.current) {
+      skipNextAutoSampleRef.current = false;
+      return;
+    }
+    const scenario = pendingScenarioRef.current ?? activeUI.defaultScenario;
+    pendingScenarioRef.current = null;
+    handleLoadSample(selectedCode, scenario);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedCode]);
+
   const handleGenerate = async () => {
+    previewAbortRef.current?.abort();
+    const controller = new AbortController();
+    previewAbortRef.current = controller;
+    const editSnapshot = dirtyRef.current;
     setLoading(true);
     setApiError(null);
     try {
-      const res = await swiftApi.generate(selectedCode, payload);
+      const res = await swiftApi.generate(selectedCode, payload, controller.signal);
+      if (controller.signal.aborted) return;
       setFin(res.fin);
+      setNormalized(res.normalized);
       setValidation(res.validation);
+      // Edits made while the request was in flight keep the form dirty.
+      setSyncTick(editSnapshot);
     } catch (err) {
+      if (isAbortError(err)) return;
       if (err instanceof ApiRequestError) {
         setApiError({ message: err.message, fieldPath: err.fieldPath });
       } else {
@@ -197,12 +303,56 @@ export default function App() {
         });
       }
     } finally {
-      setLoading(false);
+      if (previewAbortRef.current === controller) {
+        setLoading(false);
+      }
     }
   };
 
+  // Auto-preview: regenerate shortly after every payload change when enabled.
+  useEffect(() => {
+    if (!autoPreview) return;
+    const timer = window.setTimeout(() => {
+      handleGenerate();
+    }, 500);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [payload, autoPreview]);
+
+  // Keep a stable reference so the popstate handler below always calls the latest version.
+  const handleLoadSampleRef = useRef(handleLoadSample);
+  useEffect(() => {
+    handleLoadSampleRef.current = handleLoadSample;
+  });
+
+  const selectedCodeRef = useRef(selectedCode);
+  useEffect(() => {
+    selectedCodeRef.current = selectedCode;
+  });
+
+  // Back/forward navigation restores the message type and scenario from the URL.
+  useEffect(() => {
+    const onPopState = () => {
+      const code = readMtCodeFromUrl();
+      const scenario =
+        readScenarioFromUrl(code) ?? MESSAGE_UI_REGISTRY[code].defaultScenario;
+      if (code === selectedCodeRef.current) {
+        handleLoadSampleRef.current(code, scenario);
+      } else {
+        pendingScenarioRef.current = scenario;
+        setPayload(MESSAGE_UI_REGISTRY[code].createDefaultPayload());
+        setSelectedCode(code);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const handleParseFin = async (raw: string) => {
-    const res = await swiftApi.parse(raw);
+    previewAbortRef.current?.abort();
+    const controller = new AbortController();
+    previewAbortRef.current = controller;
+    const res = await swiftApi.parse(raw, controller.signal);
     if (!MESSAGE_UI_REGISTRY[res.code]) {
       throw new Error(
         t.app.unsupportedMessageType(res.code, Object.keys(MESSAGE_UI_REGISTRY).join(', ')),
@@ -210,15 +360,26 @@ export default function App() {
     }
     if (res.code !== selectedCode) {
       skipNextAutoSampleRef.current = true;
+      syncUrl(res.code);
       setSelectedCode(res.code);
     }
     setPayload(res.data);
+    setNormalized(res.data);
     setValidation(res.validation);
     // Re-generate normalized FIN preview
-    const gen = await swiftApi.generate(res.code, res.data);
+    const gen = await swiftApi.generate(res.code, res.data, controller.signal);
     setFin(gen.fin);
+    setNormalized(gen.normalized);
     setValidation(gen.validation);
+    setSyncTick(dirtyRef.current);
     setApiError(null);
+  };
+
+  const handleMessageSelect = (code: string) => {
+    syncUrl(code);
+    pendingScenarioRef.current = null;
+    setSelectedCode(code);
+    setPayload(MESSAGE_UI_REGISTRY[code].createDefaultPayload());
   };
 
   const FormComponent = activeUI.FormComponent;
@@ -261,11 +422,7 @@ export default function App() {
               <select
                 aria-label={t.app.selectMessageType}
                 value={selectedCode}
-                onChange={(e) => {
-                  const code = e.target.value;
-                  setSelectedCode(code);
-                  setPayload(MESSAGE_UI_REGISTRY[code].createDefaultPayload());
-                }}
+                onChange={(e) => handleMessageSelect(e.target.value)}
                 className="bg-transparent text-sm font-semibold text-slate-800 focus:outline-none dark:text-slate-100"
               >
                 {Object.values(MESSAGE_UI_REGISTRY).map((item) => (
@@ -389,7 +546,10 @@ export default function App() {
               <button
                 key={sc.id}
                 type="button"
-                onClick={() => handleLoadSample(sc.id)}
+                onClick={() => {
+                  syncUrl(selectedCode, sc.id);
+                  handleLoadSample(selectedCode, sc.id);
+                }}
                 disabled={loading}
                 className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-indigo-500/60 dark:hover:bg-indigo-600/20 dark:hover:text-indigo-200 dark:focus-visible:outline-indigo-400"
                 title={sc.description}
@@ -413,15 +573,17 @@ export default function App() {
             <HeaderForm
               basicHeader={payload.basic_header}
               applicationHeader={payload.application_header}
-              onChangeBasic={(basic_header) => setPayload((p) => ({ ...p, basic_header }))}
+              userHeader={payload.user_header}
+              onChangeBasic={(basic_header) => updatePayload((p) => ({ ...p, basic_header }))}
               onChangeApp={(application_header) =>
-                setPayload((p) => ({ ...p, application_header }))
+                updatePayload((p) => ({ ...p, application_header }))
               }
+              onChangeUserHeader={(user_header) => updatePayload((p) => ({ ...p, user_header }))}
             />
 
             <FormComponent
               fields={payload.fields}
-              onChangeFields={(fields) => setPayload((p) => ({ ...p, fields }))}
+              onChangeFields={(fields) => updatePayload((p) => ({ ...p, fields }))}
             />
           </form>
 
@@ -429,9 +591,13 @@ export default function App() {
             <FinPreviewPanel
               messageCode={selectedCode}
               fin={fin}
+              normalized={normalized}
               validation={validation}
               apiError={apiError}
               loading={loading}
+              isDirty={isDirty}
+              autoPreview={autoPreview}
+              onToggleAutoPreview={setAutoPreview}
               formId="swift-message-form"
               onGenerate={handleGenerate}
             />

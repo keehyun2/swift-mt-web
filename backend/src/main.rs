@@ -551,6 +551,119 @@ mod tests {
         assert!(schema.get("definitions").is_some());
     }
 
+    /// Block 3 (User Header) roundtrip: UETR (121), validation flag (119),
+    /// MUR (108) and banking priority (113) must survive generate -> parse -> generate.
+    #[tokio::test]
+    async fn test_mt103_user_header_roundtrip() {
+        let app = test_app();
+
+        let payload = serde_json::json!({
+            "basic_header": {
+                "application_id": "F",
+                "service_id": "01",
+                "logical_terminal": "DEUTDEFFXXXX",
+                "sender_bic": "DEUTDEFF",
+                "session_number": "0001",
+                "sequence_number": "000001"
+            },
+            "application_header": {
+                "direction": "I",
+                "message_type": "103",
+                "destination_address": "CHASUS33XXXX",
+                "receiver_bic": "CHASUS33",
+                "priority": "N"
+            },
+            "user_header": {
+                "banking_priority": "HIGH",
+                "message_user_reference": "MUR2026REF001",
+                "validation_flag": "STP",
+                "unique_end_to_end_reference": "3e20da9a-079e-4f9c-8e5e-1c2b3a4d5e6f"
+            },
+            "message_type": "103",
+            "fields": {
+                "20": { "reference": "PAY20261220001" },
+                "23B": { "instruction_code": "CRED" },
+                "32A": { "value_date": "2026-12-20", "currency": "USD", "amount": 10000 },
+                "50K": {
+                    "account": "1234567890",
+                    "name_and_address": ["ACME CORPORATION", "123 MAIN STREET", "FRANKFURT", "DE"]
+                },
+                "52A": { "bic": "DEUTDEFF" },
+                "57A": { "bic": "CHASUS33" },
+                "59": {
+                    "account": "US64SVBKUS6S3300958879",
+                    "name_and_address": ["GLOBAL IMPORTS INC", "456 MARKET STREET", "NEW YORK", "US"]
+                },
+                "70": { "narrative": ["INVOICE PAYMENT INV-2026-001"] },
+                "71A": { "code": "SHA" }
+            }
+        });
+
+        // 1. Generate — Block 3 tags must appear in the FIN output
+        let resp = app
+            .clone()
+            .oneshot(
+                Request::post("/api/v1/messages/MT103/generate")
+                    .header("content-type", "application/json")
+                    .body(Body::from(serde_json::to_vec(&payload).unwrap()))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK, "generate");
+        let gen_json = body_json(resp).await;
+        let gen_fin = gen_json["fin"].as_str().unwrap().to_string();
+        assert!(gen_fin.contains("{3:"), "missing block 3: {gen_fin}");
+        assert!(gen_fin.contains("{113:HIGH}"), "missing 113: {gen_fin}");
+        assert!(gen_fin.contains("{108:MUR2026REF001}"), "missing 108: {gen_fin}");
+        assert!(gen_fin.contains("{119:STP}"), "missing 119: {gen_fin}");
+        assert!(
+            gen_fin.contains("{121:3e20da9a-079e-4f9c-8e5e-1c2b3a4d5e6f}"),
+            "missing 121: {gen_fin}"
+        );
+
+        // 2. Parse the generated FIN — user header values must roundtrip
+        let resp = app
+            .clone()
+            .oneshot(
+                Request::post("/api/v1/messages/parse")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        serde_json::to_vec(&serde_json::json!({ "raw": gen_fin })).unwrap(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK, "parse");
+        let parsed_json = body_json(resp).await;
+        assert_eq!(parsed_json["code"], "MT103");
+        assert_eq!(
+            parsed_json["data"]["user_header"]["unique_end_to_end_reference"],
+            "3e20da9a-079e-4f9c-8e5e-1c2b3a4d5e6f"
+        );
+        assert_eq!(parsed_json["data"]["user_header"]["validation_flag"], "STP");
+        assert_eq!(
+            parsed_json["data"]["user_header"]["message_user_reference"],
+            "MUR2026REF001"
+        );
+        assert_eq!(parsed_json["data"]["user_header"]["banking_priority"], "HIGH");
+
+        // 3. Generate from the parsed data — FIN output must be stable
+        let resp = app
+            .oneshot(
+                Request::post("/api/v1/messages/MT103/generate")
+                    .header("content-type", "application/json")
+                    .body(Body::from(serde_json::to_vec(&parsed_json["data"]).unwrap()))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK, "regenerate");
+        let regen_json = body_json(resp).await;
+        assert_eq!(regen_json["fin"].as_str().unwrap(), gen_fin);
+    }
+
     #[tokio::test]
     async fn test_mt202_sample_generate_and_parse_roundtrip() {
         let app = test_app();

@@ -60,6 +60,33 @@ dialog::backdrop {
   overscroll-behavior: contain;
 }
 
+/* Brief highlight when jumping to a form field from a validation error badge */
+.swift-field-flash {
+  animation: swift-field-flash 2s ease-out;
+  border-radius: 0.5rem;
+}
+
+@keyframes swift-field-flash {
+  0%,
+  55% {
+    box-shadow: 0 0 0 2px rgb(99 102 241 / 0.85);
+    background-color: rgb(99 102 241 / 0.1);
+  }
+
+  100% {
+    box-shadow: none;
+    background-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swift-field-flash {
+    animation: none;
+    outline: 2px solid rgb(99 102 241 / 0.85);
+    outline-offset: 2px;
+  }
+}
+
 @supports not (scrollbar-color: auto) {
   :root,
   * {

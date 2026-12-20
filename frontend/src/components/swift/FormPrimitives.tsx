@@ -78,7 +78,7 @@ export function FieldWrapper({
     'flex min-w-0 items-center gap-1.5 text-sm font-semibold leading-snug text-slate-700 dark:text-slate-200';
 
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5" data-swift-tag={tag}>
       <div className="flex min-h-6 items-center justify-between gap-2">
         {isNativeControl || htmlFor ? (
           <label htmlFor={controlId} className={labelClassName}>
