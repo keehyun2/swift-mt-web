@@ -1,54 +1,23 @@
-﻿import { useMemo, useState, type ReactNode } from 'react';
-import { Check, CheckCircle2, Copy, Download, AlertTriangle, RefreshCw } from 'lucide-react';
+﻿import { useEffect, useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowLeftRight,
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  RefreshCw,
+} from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext';
-import type { SwiftMessagePayload, ValidationSummary } from '../../types/swift';
+import type {
+  MxEquivalentSpec,
+  SwiftMessagePayload,
+  ToMxResponse,
+  ValidationSummary,
+} from '../../types/swift';
+import { highlightFin, highlightXml } from './messageHighlight';
 
-const BLOCK_COLORS: Record<string, string> = {
-  '1': 'text-sky-300',
-  '2': 'text-violet-300',
-  '3': 'text-pink-300',
-  '5': 'text-slate-400',
-};
-
-/** FIN 전문을 블록/태그/값 단위로 색상 분리 */
-function highlightFin(fin: string) {
-  const nodes: ReactNode[] = [];
-  let key = 0;
-  const push = (text: string, cls: string) => {
-    if (text) nodes.push(<span key={key++} className={cls}>{text}</span>);
-  };
-
-  // 블록 1,2,3,5 및 블록 4 시작/종료 토큰 분리
-  const re = /(\{[1235]:)([^}]*(?:\{[^}]*\}[^}]*)*?)(\})|(\{4:)|(\r?\n-\})|(\r?\n)(:\d{2}[A-Z]?:)/g;
-  let last = 0;
-  let inBlock4 = false;
-  let m: RegExpExecArray | null;
-  const pushValue = (text: string) => push(text, 'text-emerald-300');
-  while ((m = re.exec(fin)) !== null) {
-    if (m.index > last) pushValue(fin.slice(last, m.index));
-    if (m[1]) {
-      const cls = BLOCK_COLORS[m[1][1]] ?? 'text-slate-300';
-      push(m[1], 'text-slate-500');
-      push(m[2], cls);
-      push(m[3], 'text-slate-500');
-      inBlock4 = false;
-    } else if (m[4]) {
-      push(m[4], 'text-slate-500');
-      inBlock4 = true;
-    } else if (m[5]) {
-      push(m[5], 'text-slate-500');
-      inBlock4 = false;
-    } else if (m[6] !== undefined) {
-      push(m[6], '');
-      push(m[7], inBlock4 ? 'font-bold text-amber-300' : 'text-emerald-300');
-    }
-    last = re.lastIndex;
-  }
-  if (last < fin.length) pushValue(fin.slice(last));
-  return nodes;
-}
-
-type OutputTab = 'fin' | 'json';
+type OutputTab = 'fin' | 'mx' | 'json';
 
 interface FinPreviewPanelProps {
   messageCode: string;
@@ -62,6 +31,11 @@ interface FinPreviewPanelProps {
   onToggleAutoPreview: (next: boolean) => void;
   formId?: string;
   onGenerate: () => void;
+  mxEquivalent?: MxEquivalentSpec;
+  mxResult: ToMxResponse | null;
+  mxLoading: boolean;
+  mxError: string | null;
+  onOpenCompare: () => void;
 }
 
 export function FinPreviewPanel({
@@ -76,16 +50,30 @@ export function FinPreviewPanel({
   onToggleAutoPreview,
   formId,
   onGenerate,
+  mxEquivalent,
+  mxResult,
+  mxLoading,
+  mxError,
+  onOpenCompare,
 }: FinPreviewPanelProps) {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const [tab, setTab] = useState<OutputTab>('fin');
 
+  // Fall back to FIN tab when switching to an MT without an MX equivalent (e.g. MT300/MT320)
+  useEffect(() => {
+    if (!mxEquivalent && tab === 'mx') {
+      setTab('fin');
+    }
+  }, [mxEquivalent, tab]);
+
   const jsonString = useMemo(
     () => (normalized ? JSON.stringify(normalized, null, 2) : ''),
     [normalized],
   );
-  const activeText = tab === 'fin' ? fin : jsonString;
+  const xmlString = mxResult?.xml ?? '';
+
+  const activeText = tab === 'fin' ? fin : tab === 'mx' ? xmlString : jsonString;
 
   const handleCopy = async () => {
     if (!activeText) return;
@@ -96,16 +84,22 @@ export function FinPreviewPanel({
 
   const handleDownload = () => {
     if (!activeText) return;
-    const blob =
-      tab === 'fin'
-        ? new Blob([activeText], { type: 'text/plain;charset=utf-8' })
-        : new Blob([activeText], { type: 'application/json;charset=utf-8' });
+    const date = new Date().toISOString().slice(0, 10);
+    let mime = 'text/plain;charset=utf-8';
+    let filename = `${messageCode.toLowerCase()}_${date}.mt`;
+    if (tab === 'mx') {
+      mime = 'application/xml;charset=utf-8';
+      const prefix = (mxResult?.mx_type ?? mxEquivalent?.code ?? 'mx').replace(/\./g, '_');
+      filename = `${prefix}_${date}.xml`;
+    } else if (tab === 'json') {
+      mime = 'application/json;charset=utf-8';
+      filename = `${messageCode.toLowerCase()}_${date}.json`;
+    }
+    const blob = new Blob([activeText], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${messageCode.toLowerCase()}_${new Date().toISOString().slice(0, 10)}${
-      tab === 'fin' ? '.mt' : '.json'
-    }`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -123,6 +117,15 @@ export function FinPreviewPanel({
     target.classList.add('swift-field-flash');
     window.setTimeout(() => target.classList.remove('swift-field-flash'), 2000);
   };
+
+  const tabs: OutputTab[] = mxEquivalent ? ['fin', 'mx', 'json'] : ['fin', 'json'];
+
+  const downloadTitle =
+    tab === 'fin'
+      ? t.preview.downloadTitle
+      : tab === 'mx'
+        ? t.preview.downloadXmlTitle
+        : t.preview.downloadJsonTitle;
 
   const generateButton = formId ? (
     <button
@@ -153,7 +156,7 @@ export function FinPreviewPanel({
         <div className="flex flex-col gap-3 border-b border-slate-200 bg-slate-50/90 px-5 py-3.5 @[28rem]:flex-row @[28rem]:items-center @[28rem]:justify-between dark:border-slate-800 dark:bg-slate-900">
           <div>
             <h2 className="flex flex-wrap items-center gap-2 text-base font-bold text-slate-900 dark:text-slate-100">
-              SWIFT FIN Output
+              {tab === 'mx' ? 'ISO 20022 MX Output' : 'SWIFT FIN Output'}
               {isDirty && (
                 <span
                   title={t.preview.modifiedTitle}
@@ -164,7 +167,9 @@ export function FinPreviewPanel({
               )}
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400">
-              {t.preview.subtitle(messageCode)}
+              {tab === 'mx' && mxEquivalent
+                ? `${mxResult?.mx_definition ?? mxEquivalent.message_definition} · ${mxResult?.app_hdr_definition ?? 'head.001.001.02'}`
+                : t.preview.subtitle(messageCode)}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -187,41 +192,63 @@ export function FinPreviewPanel({
               type="button"
               onClick={handleDownload}
               disabled={!activeText}
-              aria-label={tab === 'fin' ? t.preview.downloadTitle : t.preview.downloadJsonTitle}
+              aria-label={downloadTitle}
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:focus-visible:outline-indigo-400"
-              title={tab === 'fin' ? t.preview.downloadTitle : t.preview.downloadJsonTitle}
+              title={downloadTitle}
             >
               <Download aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
           <span role="status" aria-live="polite" className="sr-only">
-            {copied ? t.preview.copiedAnnouncement : ''}
+            {copied
+              ? tab === 'mx'
+                ? t.preview.copiedXmlAnnouncement
+                : t.preview.copiedAnnouncement
+              : ''}
           </span>
         </div>
 
-        {/* FIN / JSON Tab Switcher + Auto-preview */}
+        {/* FIN / MX (XML) / JSON Tab Switcher + Compare Button + Auto-preview */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/60 px-5 py-2 dark:border-slate-800 dark:bg-slate-950/40">
-          <div
-            className="inline-flex items-center rounded-lg border border-slate-300 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-900"
-            role="tablist"
-            aria-label={t.preview.subtitle(messageCode)}
-          >
-            {(['fin', 'json'] as const).map((id) => (
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              className="inline-flex items-center rounded-lg border border-slate-300 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-900"
+              role="tablist"
+              aria-label={t.preview.subtitle(messageCode)}
+            >
+              {tabs.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === id}
+                  onClick={() => setTab(id)}
+                  className={`inline-flex h-7 items-center whitespace-nowrap rounded-md px-3 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400 ${
+                    tab === id
+                      ? 'bg-white text-indigo-700 shadow-xs dark:bg-indigo-600 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                  }`}
+                >
+                  {id === 'fin'
+                    ? t.preview.tabFin
+                    : id === 'mx'
+                      ? t.preview.tabMx
+                      : t.preview.tabJson}
+                </button>
+              ))}
+            </div>
+
+            {mxEquivalent && (
               <button
-                key={id}
                 type="button"
-                role="tab"
-                aria-selected={tab === id}
-                onClick={() => setTab(id)}
-                className={`inline-flex h-7 items-center whitespace-nowrap rounded-md px-3 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400 ${
-                  tab === id
-                    ? 'bg-white text-indigo-700 shadow-xs dark:bg-indigo-600 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-                }`}
+                onClick={onOpenCompare}
+                disabled={!mxResult && !mxLoading}
+                className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-40 dark:border-indigo-500/40 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25 dark:focus-visible:outline-indigo-400"
               >
-                {id === 'fin' ? t.preview.tabFin : t.preview.tabJson}
+                <ArrowLeftRight aria-hidden="true" className="h-3.5 w-3.5" />
+                {t.preview.compare}
               </button>
-            ))}
+            )}
           </div>
 
           <label
@@ -239,17 +266,66 @@ export function FinPreviewPanel({
         </div>
 
         <div className="p-5">
-          {activeText ? (
-            <pre className="[color-scheme:dark] max-h-[480px] overflow-auto rounded-lg border border-slate-200 bg-slate-900 p-4 font-mono text-sm leading-relaxed text-emerald-300 whitespace-pre-wrap break-all dark:border-slate-800 dark:bg-slate-950">
-              {tab === 'fin' ? highlightFin(fin) : jsonString}
+          {tab === 'mx' && mxLoading && !xmlString ? (
+            <div className="flex h-48 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+              {t.preview.mxLoading}
+            </div>
+          ) : activeText ? (
+            <pre
+              className={`[color-scheme:dark] max-h-[480px] overflow-auto rounded-lg border border-slate-200 bg-slate-900 p-4 font-mono text-sm leading-relaxed dark:border-slate-800 dark:bg-slate-950 ${
+                tab === 'mx'
+                  ? 'text-slate-200 whitespace-pre'
+                  : 'text-emerald-300 whitespace-pre-wrap break-all'
+              }`}
+            >
+              {tab === 'fin'
+                ? highlightFin(fin)
+                : tab === 'mx'
+                  ? highlightXml(xmlString)
+                  : jsonString}
             </pre>
           ) : (
             <div className="flex h-48 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
-              {t.preview.emptyState}
+              {tab === 'mx' ? t.preview.mxEmpty : t.preview.emptyState}
             </div>
+          )}
+
+          {/* Compact MX conversion warnings when viewing the MX tab */}
+          {tab === 'mx' && mxResult && mxResult.warnings.length > 0 && (
+            <details className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200">
+              <summary className="flex cursor-pointer items-center gap-1.5 font-bold">
+                <AlertTriangle aria-hidden="true" className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                <span>{t.preview.mxWarnings(mxResult.warnings.length)}</span>
+              </summary>
+              <ul className="mt-2 list-disc space-y-1 pl-4">
+                {mxResult.warnings.map((w, idx) => (
+                  <li key={idx} className="break-words">
+                    {w}
+                  </li>
+                ))}
+              </ul>
+            </details>
           )}
         </div>
       </div>
+
+      {/* MX Conversion Error */}
+      {tab === 'mx' && mxError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-200"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
+            <div className="space-y-1">
+              <div className="font-bold text-rose-900 dark:text-rose-300">
+                {t.preview.mxErrorTitle}
+              </div>
+              <div className="break-words text-rose-800 dark:text-rose-100/90">{mxError}</div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* API / Schema Deserialization Error */}
       {apiError && (

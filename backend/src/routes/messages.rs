@@ -9,8 +9,8 @@ use serde_json::Value;
 use swift_mt_message::{ScenarioConfig, SwiftParser};
 
 use crate::dto::{
-    ApiError, GenerateResponse, HealthResponse, MessageListResponse, ParseRequest, ParseResponse,
-    SampleResponse, ValidateResponse,
+    ApiError, GenerateResponse, HealthResponse, MessageListResponse, MxParseRequest,
+    MxParseResponse, ParseRequest, ParseResponse, SampleResponse, ToMxResponse, ValidateResponse,
 };
 use crate::registry::{MessageRegistry, normalize_mt_code, to_validation_summary};
 
@@ -117,4 +117,39 @@ pub async fn parse_message(Json(req): Json<ParseRequest>) -> Result<Json<ParseRe
         data,
         validation,
     }))
+}
+
+/// POST /api/v1/messages/{mt}/to-mx — convert a generated MT message to
+/// ISO 20022 MX (CBPR+) XML via the strongly-typed mx-message models.
+pub async fn to_mx_message(
+    State(state): State<AppState>,
+    Path(mt): Path<String>,
+    Json(payload): Json<Value>,
+) -> Result<Json<ToMxResponse>, ApiError> {
+    let handler = state
+        .registry
+        .get(&mt)
+        .ok_or_else(|| ApiError::not_found(format!("Unsupported message type: {mt}")))?;
+    let code = normalize_mt_code(&mt);
+    let mx_spec = handler.mx_equivalent().ok_or_else(|| {
+        ApiError::unsupported_mx_conversion(format!(
+            "MX (CBPR+) conversion is not supported for {code}; supported message types: MT103, MT202, MT940, MT950"
+        ))
+    })?;
+
+    // Validate + normalize the payload and produce the canonical MT FIN text
+    let generated = handler.generate(payload)?;
+    let parsed = SwiftParser::parse_auto(&generated.fin)
+        .map_err(|e| ApiError::internal(format!("Failed to re-parse generated FIN: {e}")))?;
+
+    let result =
+        crate::mx::convert_to_mx(parsed, &mx_spec, generated.fin, generated.validation, code)?;
+    Ok(Json(result))
+}
+
+/// POST /api/v1/mx/parse — parse ISO 20022 MX (CBPR+) XML back into an MT
+/// message (supports full <Envelope> and standalone <Document>).
+pub async fn mx_parse(Json(req): Json<MxParseRequest>) -> Result<Json<MxParseResponse>, ApiError> {
+    let result = crate::mx::parse_mx_to_mt(req)?;
+    Ok(Json(result))
 }

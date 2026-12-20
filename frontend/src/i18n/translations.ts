@@ -17,7 +17,7 @@ export interface Translations {
     skipToContent: string;
     subtitle: string;
     selectMessageType: string;
-    importFin: string;
+    importMtMx: string;
     uiScaleGroup: string;
     scaleCompact: string;
     scaleNormal: string;
@@ -65,11 +65,42 @@ export interface Translations {
     warnings: (count: number) => string;
     jumpToField: (tag: string) => string;
     tabFin: string;
+    tabMx: string;
     tabJson: string;
     modified: string;
     modifiedTitle: string;
     autoPreview: string;
     autoPreviewTitle: string;
+    compare: string;
+    mxEmpty: string;
+    mxLoading: string;
+    mxErrorTitle: string;
+    downloadXmlTitle: string;
+    copiedXmlAnnouncement: string;
+    mxWarnings: (count: number) => string;
+  };
+  mxCompare: {
+    dialogAria: string;
+    total: string;
+    statusMapped: string;
+    statusDerived: string;
+    statusLossy: string;
+    copyFin: string;
+    copyXml: string;
+    downloadXml: string;
+    closeAria: string;
+    filterAll: string;
+    searchPlaceholder: string;
+    colMtTag: string;
+    colField: string;
+    colXPath: string;
+    colValue: string;
+    colStatus: string;
+    finPaneTitle: (code: string) => string;
+    mxPaneTitle: (definition: string) => string;
+    empty: string;
+    noResults: string;
+    rowHint: string;
   };
   parseModal: {
     title: string;
@@ -80,6 +111,16 @@ export interface Translations {
     parseFailed: string;
     parsing: string;
     applyToForm: string;
+    modeFin: string;
+    modeMx: string;
+    mxTitle: string;
+    mxSubtitle: string;
+    mxTextareaLabel: string;
+    mxEmptyError: string;
+    targetMtLabel: string;
+    targetMtAuto: string;
+    loadSampleMx: string;
+    clear: string;
   };
   party: {
     optionalAccountIdPlaceholder: string;
@@ -106,7 +147,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       skipToContent: '본문으로 건너뛰기',
       subtitle: 'Type-safe SWIFT FIN 전문 생성 · 검증 · 파싱 도구',
       selectMessageType: '메시지 유형 선택',
-      importFin: 'FIN 원문 가져오기',
+      importMtMx: 'MT / MX 가져오기',
       uiScaleGroup: '화면 크기 조절',
       scaleCompact: '작게',
       scaleNormal: '보통',
@@ -155,11 +196,42 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       warnings: (count) => `경고 ${count}건`,
       jumpToField: (tag) => `:${tag}: 필드로 이동`,
       tabFin: 'FIN',
+      tabMx: 'MX (XML)',
       tabJson: 'JSON',
       modified: '수정됨',
       modifiedTitle: 'FIN 미리보기와 동기화되지 않았습니다. [전문 생성]을 눌러 갱신하세요.',
       autoPreview: '자동 미리보기',
       autoPreviewTitle: '폼 수정 시 약 0.5초 후 자동으로 전문을 생성합니다.',
+      compare: 'MT ↔ MX 비교',
+      mxEmpty: 'MX 변환 결과가 없습니다. [전문 생성] 또는 시나리오 프리셋으로 전문을 생성하세요.',
+      mxLoading: 'MX(XML)로 변환 중...',
+      mxErrorTitle: 'MX 변환 오류',
+      downloadXmlTitle: '.xml 파일 다운로드',
+      copiedXmlAnnouncement: 'MX XML이 클립보드에 복사되었습니다.',
+      mxWarnings: (count) => `MX 변환 경고 ${count}건`,
+    },
+    mxCompare: {
+      dialogAria: 'MT ↔ MX 비교',
+      total: '전체',
+      statusMapped: '매핑',
+      statusDerived: '도출',
+      statusLossy: '손실',
+      copyFin: 'FIN 복사',
+      copyXml: 'XML 복사',
+      downloadXml: 'XML 다운로드',
+      closeAria: '비교 모달 닫기',
+      filterAll: '전체',
+      searchPlaceholder: '태그, 경로, 값 검색...',
+      colMtTag: 'MT 태그',
+      colField: '필드',
+      colXPath: 'ISO 20022 경로',
+      colValue: '값',
+      colStatus: '상태',
+      finPaneTitle: (code) => `SWIFT FIN (${code})`,
+      mxPaneTitle: (definition) => `ISO 20022 MX (${definition})`,
+      empty: '표시할 MX 변환 결과가 없습니다.',
+      noResults: '검색 조건에 일치하는 매핑이 없습니다.',
+      rowHint: '행을 클릭하면 양쪽 패널에서 해당 필드 위치로 이동합니다.',
     },
     parseModal: {
       title: 'SWIFT FIN 전문 가져오기 (Parse)',
@@ -170,6 +242,16 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       parseFailed: '파싱 중 오류가 발생했습니다.',
       parsing: '파싱 중...',
       applyToForm: '파싱 후 폼에 반영',
+      modeFin: 'SWIFT FIN (MT)',
+      modeMx: 'ISO 20022 (MX XML)',
+      mxTitle: 'ISO 20022 MX 전문 가져오기',
+      mxSubtitle: 'pacs.008 · pacs.009 · camt.053 XML을 붙여넣으면 MT로 변환해 폼에 채워 넣습니다.',
+      mxTextareaLabel: 'ISO 20022 MX XML',
+      mxEmptyError: 'ISO 20022 MX XML을 입력하세요.',
+      targetMtLabel: '대상 MT (camt.053 전용)',
+      targetMtAuto: '자동 (MT940)',
+      loadSampleMx: 'MX 샘플 불러오기',
+      clear: '지우기',
     },
     party: {
       optionalAccountIdPlaceholder: "Optional Account / Party ID (max 34자, '/' 제외)",
@@ -194,7 +276,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       skipToContent: 'Skip to main content',
       subtitle: 'Type-safe SWIFT FIN message generator, validator & parser',
       selectMessageType: 'Select message type',
-      importFin: 'Import FIN',
+      importMtMx: 'Import MT / MX',
       uiScaleGroup: 'UI scale',
       scaleCompact: 'Compact',
       scaleNormal: 'Normal',
@@ -244,11 +326,42 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       warnings: (count) => `${count} ${count === 1 ? 'Warning' : 'Warnings'}`,
       jumpToField: (tag) => `Jump to field :${tag}:`,
       tabFin: 'FIN',
+      tabMx: 'MX (XML)',
       tabJson: 'JSON',
       modified: 'Modified',
       modifiedTitle: 'Out of sync with the FIN preview. Click Generate to refresh.',
       autoPreview: 'Auto-preview',
       autoPreviewTitle: 'Automatically regenerate the message about 0.5s after form changes.',
+      compare: 'Compare MT ↔ MX',
+      mxEmpty: 'No MX conversion result yet. Click [Generate] or pick a scenario preset to create a message.',
+      mxLoading: 'Converting to MX (XML)...',
+      mxErrorTitle: 'MX Conversion Error',
+      downloadXmlTitle: 'Download .xml file',
+      copiedXmlAnnouncement: 'MX XML copied to clipboard.',
+      mxWarnings: (count) => `${count} MX conversion ${count === 1 ? 'warning' : 'warnings'}`,
+    },
+    mxCompare: {
+      dialogAria: 'Compare MT ↔ MX',
+      total: 'Total',
+      statusMapped: 'Mapped',
+      statusDerived: 'Derived',
+      statusLossy: 'Lossy',
+      copyFin: 'Copy FIN',
+      copyXml: 'Copy XML',
+      downloadXml: 'Download XML',
+      closeAria: 'Close compare modal',
+      filterAll: 'All',
+      searchPlaceholder: 'Search tags, paths, values...',
+      colMtTag: 'MT Tag',
+      colField: 'Field',
+      colXPath: 'ISO 20022 Path',
+      colValue: 'Value',
+      colStatus: 'Status',
+      finPaneTitle: (code) => `SWIFT FIN (${code})`,
+      mxPaneTitle: (definition) => `ISO 20022 MX (${definition})`,
+      empty: 'No MX conversion result to display.',
+      noResults: 'No mappings match the current filter.',
+      rowHint: 'Click a row to locate the field in both panes.',
     },
     parseModal: {
       title: 'Import SWIFT FIN Message (Parse)',
@@ -259,6 +372,16 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       parseFailed: 'Failed to parse message.',
       parsing: 'Parsing...',
       applyToForm: 'Parse & Apply',
+      modeFin: 'SWIFT FIN (MT)',
+      modeMx: 'ISO 20022 (MX XML)',
+      mxTitle: 'Import ISO 20022 MX Message',
+      mxSubtitle: 'Paste pacs.008, pacs.009 or camt.053 XML to convert it to MT and populate the form.',
+      mxTextareaLabel: 'ISO 20022 MX XML',
+      mxEmptyError: 'Please paste ISO 20022 MX XML.',
+      targetMtLabel: 'Target MT (camt.053 only)',
+      targetMtAuto: 'Auto (MT940)',
+      loadSampleMx: 'Load Sample MX',
+      clear: 'Clear',
     },
     party: {
       optionalAccountIdPlaceholder: "Optional Account / Party ID (max 34 chars, excl. '/')",
@@ -283,7 +406,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       skipToContent: '跳转到正文',
       subtitle: '类型安全的 SWIFT FIN 报文生成、校验与解析工具',
       selectMessageType: '选择报文类型',
-      importFin: '导入 FIN 原文',
+      importMtMx: '导入 MT / MX',
       uiScaleGroup: '界面缩放',
       scaleCompact: '紧凑',
       scaleNormal: '标准',
@@ -332,11 +455,42 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       warnings: (count) => `${count} 个警告`,
       jumpToField: (tag) => `跳转到字段 :${tag}:`,
       tabFin: 'FIN',
+      tabMx: 'MX (XML)',
       tabJson: 'JSON',
       modified: '已修改',
       modifiedTitle: '与 FIN 预览不同步，请点击 [生成报文] 刷新。',
       autoPreview: '自动预览',
       autoPreviewTitle: '表单变更约 0.5 秒后自动重新生成报文。',
+      compare: 'MT ↔ MX 对比',
+      mxEmpty: '暂无 MX 转换结果。请点击 [生成报文] 或选择场景预设来生成报文。',
+      mxLoading: '正在转换为 MX (XML)...',
+      mxErrorTitle: 'MX 转换错误',
+      downloadXmlTitle: '下载 .xml 文件',
+      copiedXmlAnnouncement: 'MX XML 已复制到剪贴板。',
+      mxWarnings: (count) => `${count} 个 MX 转换警告`,
+    },
+    mxCompare: {
+      dialogAria: 'MT ↔ MX 对比',
+      total: '总计',
+      statusMapped: '映射',
+      statusDerived: '推导',
+      statusLossy: '有损',
+      copyFin: '复制 FIN',
+      copyXml: '复制 XML',
+      downloadXml: '下载 XML',
+      closeAria: '关闭对比弹窗',
+      filterAll: '全部',
+      searchPlaceholder: '搜索标签、路径、值...',
+      colMtTag: 'MT 标签',
+      colField: '字段',
+      colXPath: 'ISO 20022 路径',
+      colValue: '值',
+      colStatus: '状态',
+      finPaneTitle: (code) => `SWIFT FIN (${code})`,
+      mxPaneTitle: (definition) => `ISO 20022 MX (${definition})`,
+      empty: '没有可显示的 MX 转换结果。',
+      noResults: '没有符合当前筛选条件的映射。',
+      rowHint: '点击行可在两侧面板中定位相应字段。',
     },
     parseModal: {
       title: '导入 SWIFT FIN 报文（解析）',
@@ -347,6 +501,16 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       parseFailed: '解析时发生错误。',
       parsing: '解析中...',
       applyToForm: '解析并填入表单',
+      modeFin: 'SWIFT FIN (MT)',
+      modeMx: 'ISO 20022 (MX XML)',
+      mxTitle: '导入 ISO 20022 MX 报文',
+      mxSubtitle: '粘贴 pacs.008、pacs.009 或 camt.053 XML，将转换为 MT 并填入表单。',
+      mxTextareaLabel: 'ISO 20022 MX XML',
+      mxEmptyError: '请粘贴 ISO 20022 MX XML。',
+      targetMtLabel: '目标 MT（仅 camt.053）',
+      targetMtAuto: '自动 (MT940)',
+      loadSampleMx: '加载 MX 样例',
+      clear: '清空',
     },
     party: {
       optionalAccountIdPlaceholder: '可选账户/参与方 ID（最多 34 字符，不含 "/"）',
@@ -371,7 +535,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       skipToContent: 'Chuyển đến nội dung chính',
       subtitle: 'Công cụ tạo, kiểm tra và phân tích điện SWIFT FIN an toàn kiểu dữ liệu',
       selectMessageType: 'Chọn loại điện',
-      importFin: 'Nhập điện FIN',
+      importMtMx: 'Nhập MT / MX',
       uiScaleGroup: 'Độ thu phóng giao diện',
       scaleCompact: 'Nhỏ gọn',
       scaleNormal: 'Vừa',
@@ -420,11 +584,42 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       warnings: (count) => `${count} cảnh báo`,
       jumpToField: (tag) => `Chuyển đến trường :${tag}:`,
       tabFin: 'FIN',
+      tabMx: 'MX (XML)',
       tabJson: 'JSON',
       modified: 'Đã sửa đổi',
       modifiedTitle: 'Chưa đồng bộ với bản xem trước FIN. Nhấp [Tạo điện] để làm mới.',
       autoPreview: 'Tự động xem trước',
       autoPreviewTitle: 'Tự động tạo lại điện khoảng 0,5 giây sau khi biểu mẫu thay đổi.',
+      compare: 'So sánh MT ↔ MX',
+      mxEmpty: 'Chưa có kết quả chuyển đổi MX. Nhấp [Tạo điện] hoặc chọn kịch bản mẫu để tạo điện.',
+      mxLoading: 'Đang chuyển đổi sang MX (XML)...',
+      mxErrorTitle: 'Lỗi chuyển đổi MX',
+      downloadXmlTitle: 'Tải tệp .xml',
+      copiedXmlAnnouncement: 'MX XML đã được sao chép vào clipboard.',
+      mxWarnings: (count) => `${count} cảnh báo chuyển đổi MX`,
+    },
+    mxCompare: {
+      dialogAria: 'So sánh MT ↔ MX',
+      total: 'Tổng',
+      statusMapped: 'Ánh xạ',
+      statusDerived: 'Suy ra',
+      statusLossy: 'Mất dữ liệu',
+      copyFin: 'Sao chép FIN',
+      copyXml: 'Sao chép XML',
+      downloadXml: 'Tải XML',
+      closeAria: 'Đóng hộp thoại so sánh',
+      filterAll: 'Tất cả',
+      searchPlaceholder: 'Tìm thẻ, đường dẫn, giá trị...',
+      colMtTag: 'Thẻ MT',
+      colField: 'Trường',
+      colXPath: 'Đường dẫn ISO 20022',
+      colValue: 'Giá trị',
+      colStatus: 'Trạng thái',
+      finPaneTitle: (code) => `SWIFT FIN (${code})`,
+      mxPaneTitle: (definition) => `ISO 20022 MX (${definition})`,
+      empty: 'Không có kết quả chuyển đổi MX để hiển thị.',
+      noResults: 'Không có ánh xạ nào khớp bộ lọc hiện tại.',
+      rowHint: 'Nhấp vào một hàng để định vị trường trong cả hai khung.',
     },
     parseModal: {
       title: 'Nhập điện SWIFT FIN (Phân tích)',
@@ -435,6 +630,16 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
       parseFailed: 'Đã xảy ra lỗi khi phân tích.',
       parsing: 'Đang phân tích...',
       applyToForm: 'Phân tích và điền vào biểu mẫu',
+      modeFin: 'SWIFT FIN (MT)',
+      modeMx: 'ISO 20022 (MX XML)',
+      mxTitle: 'Nhập điện ISO 20022 MX',
+      mxSubtitle: 'Dán XML pacs.008, pacs.009 hoặc camt.053 để chuyển sang MT và điền vào biểu mẫu.',
+      mxTextareaLabel: 'ISO 20022 MX XML',
+      mxEmptyError: 'Vui lòng dán XML ISO 20022 MX.',
+      targetMtLabel: 'MT đích (chỉ camt.053)',
+      targetMtAuto: 'Tự động (MT940)',
+      loadSampleMx: 'Tải mẫu MX',
+      clear: 'Xóa',
     },
     party: {
       optionalAccountIdPlaceholder: "Số tài khoản / ID tùy chọn (tối đa 34 ký tự, không gồm '/')",

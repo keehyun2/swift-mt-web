@@ -1,6 +1,6 @@
 import type React from 'react';
 import type { Locale } from '../i18n/translations';
-import type { ScenarioInfo, SwiftMessagePayload } from '../types/swift';
+import type { MxEquivalentSpec, ScenarioInfo, SwiftMessagePayload } from '../types/swift';
 import { createDefaultMt103Payload } from './mt103/defaults';
 import { Mt103Form } from './mt103/Mt103Form';
 import { createDefaultMt202Payload } from './mt202/defaults';
@@ -28,6 +28,8 @@ export interface RegisteredMessageUI {
   fallbackScenarios: ScenarioInfo[];
   createDefaultPayload: () => SwiftMessagePayload;
   FormComponent: React.ComponentType<MessageFormProps>;
+  /** Offline fallback used until `/api/v1/messages` resolves with authoritative specs. */
+  mxEquivalent?: MxEquivalentSpec;
 }
 
 /**
@@ -55,6 +57,12 @@ export const MESSAGE_UI_REGISTRY: Record<string, RegisteredMessageUI> = {
     ],
     createDefaultPayload: createDefaultMt103Payload,
     FormComponent: Mt103Form,
+    mxEquivalent: {
+      code: 'pacs.008',
+      message_definition: 'pacs.008.001.08',
+      name: 'FIToFICustomerCreditTransfer',
+      supports_cov: false,
+    },
   },
   MT202: {
     code: 'MT202',
@@ -75,6 +83,12 @@ export const MESSAGE_UI_REGISTRY: Record<string, RegisteredMessageUI> = {
     ],
     createDefaultPayload: createDefaultMt202Payload,
     FormComponent: Mt202Form,
+    mxEquivalent: {
+      code: 'pacs.009',
+      message_definition: 'pacs.009.001.08',
+      name: 'FIToFICustomerCreditTransfer',
+      supports_cov: true,
+    },
   },
   MT300: {
     code: 'MT300',
@@ -135,6 +149,12 @@ export const MESSAGE_UI_REGISTRY: Record<string, RegisteredMessageUI> = {
     ],
     createDefaultPayload: createDefaultMt940Payload,
     FormComponent: Mt940Form,
+    mxEquivalent: {
+      code: 'camt.053',
+      message_definition: 'camt.053.001.08',
+      name: 'BankToCustomerStatement',
+      supports_cov: false,
+    },
   },
   MT950: {
     code: 'MT950',
@@ -154,5 +174,11 @@ export const MESSAGE_UI_REGISTRY: Record<string, RegisteredMessageUI> = {
     ],
     createDefaultPayload: createDefaultMt950Payload,
     FormComponent: Mt950Form,
+    mxEquivalent: {
+      code: 'camt.053',
+      message_definition: 'camt.053.001.08',
+      name: 'BankToCustomerStatement',
+      supports_cov: false,
+    },
   },
 };

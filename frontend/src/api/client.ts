@@ -2,9 +2,12 @@ import type {
   ApiErrorBody,
   GenerateResponse,
   MessageSpec,
+  MxParseRequest,
+  MxParseResponse,
   ParseResponse,
   SampleResponse,
   SwiftMessagePayload,
+  ToMxResponse,
   ValidateResponse,
 } from '../types/swift';
 
@@ -91,6 +94,28 @@ export const swiftApi = {
     return request<ParseResponse>('/api/v1/messages/parse', {
       method: 'POST',
       body: JSON.stringify({ raw }),
+      signal,
+    });
+  },
+
+  toMx: (
+    mt: string,
+    payload: SwiftMessagePayload,
+    signal?: AbortSignal,
+  ): Promise<ToMxResponse> => {
+    return request<ToMxResponse>(`/api/v1/messages/${encodeURIComponent(mt)}/to-mx`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      signal,
+    });
+  },
+
+  parseMx: (xml: string, targetMt?: string, signal?: AbortSignal): Promise<MxParseResponse> => {
+    const body: MxParseRequest = { xml };
+    if (targetMt) body.target_mt = targetMt;
+    return request<MxParseResponse>('/api/v1/mx/parse', {
+      method: 'POST',
+      body: JSON.stringify(body),
       signal,
     });
   },

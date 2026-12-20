@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FileCode2, Layers, Moon, Sparkles, Sun, Terminal } from 'lucide-react';
+import { ArrowLeftRight, FileCode2, Layers, Moon, Sparkles, Sun, Terminal } from 'lucide-react';
 import { ApiRequestError, swiftApi } from './api/client';
 import { FinPreviewPanel } from './components/swift/FinPreviewPanel';
 import { HeaderForm } from './components/swift/HeaderForm';
+import { MtMxCompareModal } from './components/swift/MtMxCompareModal';
 import { ParseModal } from './components/swift/ParseModal';
 import { useI18n } from './i18n/I18nContext';
 import type { Locale } from './i18n/translations';
@@ -10,6 +11,7 @@ import { MESSAGE_UI_REGISTRY } from './messages/registry';
 import type {
   MessageSpec,
   SwiftMessagePayload,
+  ToMxResponse,
   ValidationSummary,
 } from './types/swift';
 
@@ -124,7 +126,12 @@ export default function App() {
   const [apiError, setApiError] = useState<{ message: string; fieldPath?: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [parseOpen, setParseOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
   const [autoPreview, setAutoPreview] = useState<boolean>(readStoredAutoPreview);
+  const [mxResult, setMxResult] = useState<ToMxResponse | null>(null);
+  const [mxLoading, setMxLoading] = useState(false);
+  const [mxError, setMxError] = useState<string | null>(null);
+
   const skipNextAutoSampleRef = useRef(false);
   const pendingScenarioRef = useRef<string | null>(initialRoute.scenario);
 
@@ -136,9 +143,11 @@ export default function App() {
   const isDirty = dirtyTick !== syncTick;
 
   const previewAbortRef = useRef<AbortController | null>(null);
+  const mxAbortRef = useRef<AbortController | null>(null);
 
   const activeUI = MESSAGE_UI_REGISTRY[selectedCode] ?? MESSAGE_UI_REGISTRY.MT300;
   const activeSpec = specs.find((s) => s.code === selectedCode);
+  const activeMxEquivalent = activeSpec?.mx_equivalent ?? activeUI.mxEquivalent;
 
   const scaleOptions: { id: UiScale; label: string }[] = [
     { id: 'compact', label: t.app.scaleCompact },
@@ -235,12 +244,44 @@ export default function App() {
     setPayload(updater);
   };
 
+  const fetchMxPreview = async (code: string, data: SwiftMessagePayload) => {
+    mxAbortRef.current?.abort();
+    if (!MESSAGE_UI_REGISTRY[code]?.mxEquivalent) {
+      setMxResult(null);
+      setMxError(null);
+      setMxLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    mxAbortRef.current = controller;
+    setMxLoading(true);
+    setMxError(null);
+    try {
+      const mx = await swiftApi.toMx(code, data, controller.signal);
+      if (controller.signal.aborted) return;
+      setMxResult(mx);
+    } catch (err) {
+      if (isAbortError(err)) return;
+      setMxResult(null);
+      setMxError(err instanceof Error ? err.message : t.preview.mxErrorTitle);
+    } finally {
+      if (mxAbortRef.current === controller) {
+        setMxLoading(false);
+      }
+    }
+  };
+
   const handleLoadSample = async (code: string, scenarioId: string) => {
     previewAbortRef.current?.abort();
+    mxAbortRef.current?.abort();
     const controller = new AbortController();
     previewAbortRef.current = controller;
     setLoading(true);
     setApiError(null);
+    if (!MESSAGE_UI_REGISTRY[code]?.mxEquivalent) {
+      setMxResult(null);
+      setMxError(null);
+    }
     try {
       const res = await swiftApi.getSample(code, scenarioId, controller.signal);
       if (controller.signal.aborted) return;
@@ -249,6 +290,7 @@ export default function App() {
       setFin(res.fin);
       setValidation(res.validation);
       setSyncTick(dirtyRef.current);
+      void fetchMxPreview(code, res.data);
     } catch (err) {
       if (isAbortError(err)) return;
       if (err instanceof ApiRequestError) {
@@ -266,7 +308,7 @@ export default function App() {
   };
 
   // Load the default (or URL-requested) sample when switching message type
-  // (unless populated via FIN parse)
+  // (unless populated via FIN / MX parse)
   useEffect(() => {
     if (skipNextAutoSampleRef.current) {
       skipNextAutoSampleRef.current = false;
@@ -293,6 +335,7 @@ export default function App() {
       setValidation(res.validation);
       // Edits made while the request was in flight keep the form dirty.
       setSyncTick(editSnapshot);
+      void fetchMxPreview(selectedCode, res.normalized);
     } catch (err) {
       if (isAbortError(err)) return;
       if (err instanceof ApiRequestError) {
@@ -350,6 +393,7 @@ export default function App() {
 
   const handleParseFin = async (raw: string) => {
     previewAbortRef.current?.abort();
+    mxAbortRef.current?.abort();
     const controller = new AbortController();
     previewAbortRef.current = controller;
     const res = await swiftApi.parse(raw, controller.signal);
@@ -373,6 +417,32 @@ export default function App() {
     setValidation(gen.validation);
     setSyncTick(dirtyRef.current);
     setApiError(null);
+    void fetchMxPreview(res.code, gen.normalized);
+  };
+
+  const handleParseMx = async (xml: string, targetMt?: string) => {
+    previewAbortRef.current?.abort();
+    mxAbortRef.current?.abort();
+    const controller = new AbortController();
+    previewAbortRef.current = controller;
+    const res = await swiftApi.parseMx(xml, targetMt, controller.signal);
+    if (!MESSAGE_UI_REGISTRY[res.mt_code]) {
+      throw new Error(
+        t.app.unsupportedMessageType(res.mt_code, Object.keys(MESSAGE_UI_REGISTRY).join(', ')),
+      );
+    }
+    if (res.mt_code !== selectedCode) {
+      skipNextAutoSampleRef.current = true;
+      syncUrl(res.mt_code);
+      setSelectedCode(res.mt_code);
+    }
+    setPayload(res.data);
+    setNormalized(res.data);
+    setFin(res.fin);
+    setValidation(res.validation);
+    setSyncTick(dirtyRef.current);
+    setApiError(null);
+    void fetchMxPreview(res.mt_code, res.data);
   };
 
   const handleMessageSelect = (code: string) => {
@@ -380,6 +450,11 @@ export default function App() {
     pendingScenarioRef.current = null;
     setSelectedCode(code);
     setPayload(MESSAGE_UI_REGISTRY[code].createDefaultPayload());
+    if (!MESSAGE_UI_REGISTRY[code]?.mxEquivalent) {
+      setMxResult(null);
+      setMxError(null);
+      setCompareOpen(false);
+    }
   };
 
   const FormComponent = activeUI.FormComponent;
@@ -406,7 +481,7 @@ export default function App() {
                   SWIFT MT Studio
                 </h1>
                 <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-500/30">
-                  SR2023+
+                  SR2023+ · CBPR+
                 </span>
               </div>
               <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -431,7 +506,7 @@ export default function App() {
                     value={item.code}
                     className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
                   >
-                    {item.label}
+                    {item.mxEquivalent ? `${item.label} (↔ ${item.mxEquivalent.code})` : item.label}
                   </option>
                 ))}
               </select>
@@ -443,7 +518,7 @@ export default function App() {
               className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:outline-indigo-400"
             >
               <FileCode2 aria-hidden="true" className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-              {t.app.importFin}
+              {t.app.importMtMx}
             </button>
 
             {/* Language Switcher */}
@@ -529,8 +604,21 @@ export default function App() {
         {/* Scenario Presets Bar */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-xs dark:border-slate-800 dark:bg-slate-900/60 dark:shadow-none">
           <div>
-            <div className="text-base font-bold text-slate-900 dark:text-slate-100">
-              {activeUI.label}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-base font-bold text-slate-900 dark:text-slate-100">
+                {activeUI.label}
+              </span>
+              {activeMxEquivalent && (
+                <button
+                  type="button"
+                  onClick={() => setCompareOpen(true)}
+                  disabled={!mxResult && !mxLoading}
+                  className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200 transition hover:bg-emerald-100 disabled:opacity-50 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30 dark:hover:bg-emerald-500/25"
+                >
+                  <ArrowLeftRight aria-hidden="true" className="h-3 w-3" />
+                  {activeMxEquivalent.message_definition}
+                </button>
+              )}
             </div>
             <div className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
               {activeUI.description[lang]}
@@ -560,7 +648,7 @@ export default function App() {
           </div>
         </div>
 
-        {/* 2-Column Layout: Form (Left) + FIN Preview (Right) */}
+        {/* 2-Column Layout: Form (Left) + FIN/MX Preview (Right) */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <form
             id="swift-message-form"
@@ -600,6 +688,11 @@ export default function App() {
               onToggleAutoPreview={setAutoPreview}
               formId="swift-message-form"
               onGenerate={handleGenerate}
+              mxEquivalent={activeMxEquivalent}
+              mxResult={mxResult}
+              mxLoading={mxLoading}
+              mxError={mxError}
+              onOpenCompare={() => setCompareOpen(true)}
             />
           </div>
         </div>
@@ -609,6 +702,14 @@ export default function App() {
         open={parseOpen}
         onClose={() => setParseOpen(false)}
         onParse={handleParseFin}
+        onParseMx={handleParseMx}
+      />
+
+      <MtMxCompareModal
+        open={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        mxResult={mxResult}
+        finFallback={fin}
       />
     </div>
   );

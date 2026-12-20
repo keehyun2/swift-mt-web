@@ -11,8 +11,8 @@ use swift_mt_message::{
 };
 
 use crate::dto::{
-    ApiError, GenerateResponse, MessageSpec, SampleResponse, ScenarioInfo, ValidateResponse,
-    ValidationIssue, ValidationSummary,
+    ApiError, GenerateResponse, MessageSpec, MxEquivalentSpec, SampleResponse, ScenarioInfo,
+    ValidateResponse, ValidationIssue, ValidationSummary,
 };
 
 /// Convert library ValidationResult into API ValidationSummary
@@ -73,6 +73,10 @@ pub trait MessageHandler: Send + Sync {
     ) -> Result<SampleResponse, ApiError>;
     fn generate(&self, payload: Value) -> Result<GenerateResponse, ApiError>;
     fn validate(&self, payload: Value) -> Result<ValidateResponse, ApiError>;
+    /// ISO 20022 MX (CBPR+) equivalent metadata, if this MT type supports MX conversion.
+    fn mx_equivalent(&self) -> Option<MxEquivalentSpec> {
+        None
+    }
 }
 
 pub struct TypedMessageHandler<T> {
@@ -156,6 +160,10 @@ where
             validation,
         })
     }
+
+    fn mx_equivalent(&self) -> Option<MxEquivalentSpec> {
+        self.spec.mx_equivalent.clone()
+    }
 }
 
 fn deserialize_swift_message<T>(payload: Value) -> Result<SwiftMessage<T>, ApiError>
@@ -227,6 +235,12 @@ impl Default for MessageRegistry {
             title: "Single Customer Credit Transfer".to_string(),
             description: "Customer payment instruction from ordering customer to beneficiary customer via financial institutions.".to_string(),
             category: "Category 1 — Customer Payments".to_string(),
+            mx_equivalent: Some(MxEquivalentSpec {
+                code: "pacs.008".to_string(),
+                message_definition: "pacs.008.001.08".to_string(),
+                name: "FIToFICustomerCreditTransfer".to_string(),
+                supports_cov: false,
+            }),
             scenarios: vec![
                 ScenarioInfo {
                     id: "standard".to_string(),
@@ -263,6 +277,12 @@ impl Default for MessageRegistry {
             title: "General Financial Institution Transfer".to_string(),
             description: "Bank-to-bank transfer supporting both direct FI transfers and MT202 COV cover payments.".to_string(),
             category: "Category 2 — Financial Institution Transfers".to_string(),
+            mx_equivalent: Some(MxEquivalentSpec {
+                code: "pacs.009".to_string(),
+                message_definition: "pacs.009.001.08".to_string(),
+                name: "FinancialInstitutionCreditTransfer".to_string(),
+                supports_cov: true,
+            }),
             scenarios: vec![
                 ScenarioInfo {
                     id: "standard".to_string(),
@@ -293,8 +313,11 @@ impl Default for MessageRegistry {
             code: "MT300".to_string(),
             number: "300".to_string(),
             title: "Foreign Exchange Confirmation".to_string(),
-            description: "Confirms a foreign exchange deal (spot, forward, swap, NDF) between two parties.".to_string(),
+            description:
+                "Confirms a foreign exchange deal (spot, forward, swap, NDF) between two parties."
+                    .to_string(),
             category: "Category 3 — Treasury Markets".to_string(),
+            mx_equivalent: None,
             scenarios: vec![
                 ScenarioInfo {
                     id: "standard".to_string(),
@@ -304,17 +327,21 @@ impl Default for MessageRegistry {
                 ScenarioInfo {
                     id: "broker".to_string(),
                     name: "Brokered FX Deal".to_string(),
-                    description: "Includes Sequence C broker identification and commission".to_string(),
+                    description: "Includes Sequence C broker identification and commission"
+                        .to_string(),
                 },
                 ScenarioInfo {
                     id: "ndf_open".to_string(),
                     name: "NDF Opening Confirmation".to_string(),
-                    description: "Non-Deliverable Forward opening with valuation date & rate source".to_string(),
+                    description:
+                        "Non-Deliverable Forward opening with valuation date & rate source"
+                            .to_string(),
                 },
                 ScenarioInfo {
                     id: "split_settlement".to_string(),
                     name: "Split Settlement".to_string(),
-                    description: "Includes Sequence D split settlement legs (17U=Y, 16A)".to_string(),
+                    description: "Includes Sequence D split settlement legs (17U=Y, 16A)"
+                        .to_string(),
                 },
             ],
         }));
@@ -326,6 +353,7 @@ impl Default for MessageRegistry {
             title: "Fixed Loan/Deposit Confirmation".to_string(),
             description: "Confirms a fixed-term loan or deposit transaction (initial confirmation, rollover, maturity, and brokered deals).".to_string(),
             category: "Category 3 — Treasury Markets".to_string(),
+            mx_equivalent: None,
             scenarios: vec![
                 ScenarioInfo {
                     id: "standard".to_string(),
@@ -357,6 +385,12 @@ impl Default for MessageRegistry {
             title: "Customer Statement Message".to_string(),
             description: "Provides detailed account statement entries and opening/closing balances for a specified period.".to_string(),
             category: "Category 9 — Cash Management & Customer Status".to_string(),
+            mx_equivalent: Some(MxEquivalentSpec {
+                code: "camt.053".to_string(),
+                message_definition: "camt.053.001.08".to_string(),
+                name: "BankToCustomerStatement".to_string(),
+                supports_cov: false,
+            }),
             scenarios: vec![
                 ScenarioInfo {
                     id: "daily_account_statement".to_string(),
@@ -386,8 +420,16 @@ impl Default for MessageRegistry {
             code: "MT950".to_string(),
             number: "950".to_string(),
             title: "Statement Message".to_string(),
-            description: "Detailed account statement for financial institution (nostro/vostro) accounts.".to_string(),
+            description:
+                "Detailed account statement for financial institution (nostro/vostro) accounts."
+                    .to_string(),
             category: "Category 9 — Cash Management & Customer Status".to_string(),
+            mx_equivalent: Some(MxEquivalentSpec {
+                code: "camt.053".to_string(),
+                message_definition: "camt.053.001.08".to_string(),
+                name: "BankToCustomerStatement".to_string(),
+                supports_cov: false,
+            }),
             scenarios: vec![
                 ScenarioInfo {
                     id: "simplified_statement".to_string(),

@@ -11,6 +11,19 @@ export interface MessageSpec {
   description: string;
   category: string;
   scenarios: ScenarioInfo[];
+  mx_equivalent?: MxEquivalentSpec;
+}
+
+/** ISO 20022 MX (CBPR+) equivalent metadata for an MT message type. */
+export interface MxEquivalentSpec {
+  /** Short MX family code, e.g. "pacs.008" */
+  code: string;
+  /** Canonical CBPR+ message definition, e.g. "pacs.008.001.08" */
+  message_definition: string;
+  /** ISO 20022 message name, e.g. "FIToFICustomerCreditTransfer" */
+  name: string;
+  /** Whether the message supports the COV variant (MT202 COV -> pacs.009 COV) */
+  supports_cov: boolean;
 }
 
 export interface ValidationIssue {
@@ -50,6 +63,55 @@ export interface ParseResponse {
   code: string;
   data: SwiftMessagePayload;
   validation: ValidationSummary;
+}
+
+/** A single field correspondence between an MT message and its MX representation. */
+export interface MxFieldMapping {
+  id: string;
+  /** MT tag, e.g. "20", "32A", "50K", "61[1]", "Block1", "Block3:121" */
+  mt_tag: string;
+  mt_label: string;
+  mt_value: string;
+  /** ISO 20022 XPath, e.g. "CdtTrfTxInf/PmtId/InstrId" */
+  mx_path: string;
+  /** Leaf XML tag name, e.g. "InstrId" (used for UI highlight) */
+  mx_element: string;
+  mx_value: string;
+  /** "mapped" | "derived" | "lossy" */
+  status: 'mapped' | 'derived' | 'lossy' | string;
+  note?: string | null;
+}
+
+/** Response for `POST /api/v1/messages/{mt}/to-mx`. */
+export interface ToMxResponse {
+  mt_code: string;
+  mx_type: string;
+  mx_definition: string;
+  mx_namespace: string;
+  app_hdr_definition: string;
+  fin: string;
+  xml: string;
+  mappings: MxFieldMapping[];
+  warnings: string[];
+  validation: ValidationSummary;
+}
+
+/** Request body for `POST /api/v1/mx/parse`. */
+export interface MxParseRequest {
+  xml: string;
+  target_mt?: string;
+}
+
+/** Response for `POST /api/v1/mx/parse`. */
+export interface MxParseResponse {
+  mx_type: string;
+  mx_definition: string;
+  mt_code: string;
+  data: SwiftMessagePayload;
+  fin: string;
+  validation: ValidationSummary;
+  mappings: MxFieldMapping[];
+  warnings: string[];
 }
 
 export interface ApiErrorBody {

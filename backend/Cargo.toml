@@ -17,6 +17,11 @@ serde_json = "1.0"
 serde_path_to_error = "0.1"
 schemars = "0.8"
 
+# MX (ISO 20022 CBPR+) strongly-typed message models, XML serialization and validation
+mx-message = "3.1"
+quick-xml = { version = "0.36", features = ["serialize"] }
+chrono = "0.4"
+
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
